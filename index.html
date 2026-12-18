@@ -61,4 +61,8 @@ btn.textContent=isF?'Following ✓':'Follow';
 if(isF)btn.classList.add('secondary');
 btn.onclick=async()=>{btn.disabled=true;const r=isF?await db.from('follows').delete().eq('follower_id',user.id).eq('following_id',id):await db.from('follows').insert({follower_id:user.id,following_id:id});btn.disabled=false;if(r.error)return say(r.error.message);render()};
 stats.insertAdjacentElement('afterend',btn)}
-render=async function(){await _render2();if(current==='user'||current==='profile'){try{await decorateFollow()}catch(e){console.error(e)}}};</script></body></html>
+render=async function(){await _render2();if(current==='user'||current==='profile'){try{await decorateFollow()}catch(e){console.error(e)}}};const _render3=render;
+let feedMode='following',feedFilter=null,fromPatched=false;
+function patchFrom(){if(fromPatched||!db)return;fromPatched=true;const _from=db.from.bind(db);db.from=t=>{const q=_from(t);if(t==='posts'&&feedFilter){const _sel=q.select.bind(q);q.select=(...a)=>_sel(...a).in('user_id',feedFilter)}return q}}
+function addFeedToggle(){const feed=$('feed');if(!feed||$('feedToggle'))return;const d=document.createElement('div');d.id='feedToggle';d.className='row';d.style.marginBottom='12px';d.innerHTML=`<button class="btn ${feedMode==='following'?'':'secondary'}" data-m="following">Following</button><button class="btn ${feedMode==='everyone'?'':'secondary'}" data-m="everyone">Everyone</button>`;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{feedMode=b.dataset.m;render()});feed.insertAdjacentElement('beforebegin',d)}
+render=async function(){patchFrom();if(current==='home'&&feedMode==='following'){const f=await db.from('follows').select('following_id').eq('follower_id',user.id);feedFilter=[user.id,...(f.data||[]).map(x=>x.following_id)]}else feedFilter=null;try{await _render3()}finally{feedFilter=null}if(current==='home')addFeedToggle()};</script></body></html>

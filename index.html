@@ -46,4 +46,19 @@ root.innerHTML=`<button class="btn secondary" id="backBtn">← Back</button><sec
 $('backBtn').onclick=()=>setPage('explore');
 };
 function openUser(id){if(id===user.id)return setPage('profile');viewId=id;setPage('user')}
-search=async function(){let t=$('term').value.trim().replace(/[%,]/g,'');if(!t)return;let r=await db.from('profiles').select('*').or(`username.ilike.%${t}%,display_name.ilike.%${t}%`).neq('id',user.id).limit(20);if(r.error)return say(r.error.message);let list=r.data||[];$('results').innerHTML=list.length?list.map(p=>`<div class="user" data-uid="${p.id}" style="cursor:pointer">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div></div>`).join(''):'<p class="muted">No people found.</p>';document.querySelectorAll('[data-uid]').forEach(x=>x.onclick=()=>openUser(x.dataset.uid))};</script></body></html>
+search=async function(){let t=$('term').value.trim().replace(/[%,]/g,'');if(!t)return;let r=await db.from('profiles').select('*').or(`username.ilike.%${t}%,display_name.ilike.%${t}%`).neq('id',user.id).limit(20);if(r.error)return say(r.error.message);let list=r.data||[];$('results').innerHTML=list.length?list.map(p=>`<div class="user" data-uid="${p.id}" style="cursor:pointer">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div></div>`).join(''):'<p class="muted">No people found.</p>';document.querySelectorAll('[data-uid]').forEach(x=>x.onclick=()=>openUser(x.dataset.uid))};const _render2=render;
+async function followCounts(id){const [a,b]=await Promise.all([db.from('follows').select('*',{count:'exact',head:true}).eq('following_id',id),db.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id)]);return{followers:a.count||0,following:b.count||0}}
+async function decorateFollow(){
+const stats=$('main').querySelector('.stats');if(!stats)return;
+const id=current==='user'?viewId:user.id;
+const c=await followCounts(id);
+stats.innerHTML=stats.querySelector('span').outerHTML+`<span><b>${c.followers}</b> followers</span><span><b>${c.following}</b> following</span>`;
+if(current!=='user')return;
+const q=await db.from('follows').select('follower_id').eq('follower_id',user.id).eq('following_id',id).maybeSingle();
+let isF=!!q.data;
+const btn=document.createElement('button');btn.className='btn';btn.style.marginTop='8px';
+btn.textContent=isF?'Following ✓':'Follow';
+if(isF)btn.classList.add('secondary');
+btn.onclick=async()=>{btn.disabled=true;const r=isF?await db.from('follows').delete().eq('follower_id',user.id).eq('following_id',id):await db.from('follows').insert({follower_id:user.id,following_id:id});btn.disabled=false;if(r.error)return say(r.error.message);render()};
+stats.insertAdjacentElement('afterend',btn)}
+render=async function(){await _render2();if(current==='user'||current==='profile'){try{await decorateFollow()}catch(e){console.error(e)}}};</script></body></html>

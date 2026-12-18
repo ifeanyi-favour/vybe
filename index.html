@@ -32,4 +32,18 @@ async function search(){let t=$('term').value.trim().replace(/[%,]/g,'');if(!t)r
 $('logout').onclick=async()=>{try{await db.auth.signOut()}catch(e){}location.reload()};
 (async()=>{try{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,200));if(!db)return;const{data}=await db.auth.getSession();if(data&&data.session&&data.session.user)await start(data.session.user)}catch(e){console.error(e)}})();
 loadProfiles=async function(){let r=await db.from('profiles').select('*').limit(100);if(!r.error)profiles=r.data||[]};
-(()=>{const h=document.querySelector('.topmobile');if(!h)return;const p=h.querySelector('button'),b=document.createElement('button'),w=document.createElement('div');b.className='nav';b.textContent='↪';b.style.width='auto';b.onclick=()=>$('logout').click();p.style.width='auto';w.style.cssText='display:flex;gap:4px';p.replaceWith(w);w.append(p,b)})();</script></body></html>
+(()=>{const h=document.querySelector('.topmobile');if(!h)return;const p=h.querySelector('button'),b=document.createElement('button'),w=document.createElement('div');b.className='nav';b.textContent='↪';b.style.width='auto';b.onclick=()=>$('logout').click();p.style.width='auto';w.style.cssText='display:flex;gap:4px';p.replaceWith(w);w.append(p,b)})();let viewId=null;
+const _render=render;
+render=async function(){
+if(current!=='user')return _render();
+const root=$('main');
+root.innerHTML='<p class="muted">Loading profile…</p>';
+const [pr,po]=await Promise.all([db.from('profiles').select('*').eq('id',viewId).maybeSingle(),db.from('posts').select('*').eq('user_id',viewId).order('created_at',{ascending:false})]);
+const p=pr.data;
+if(!p){root.innerHTML='<section class="panel muted">Profile not found.</section>';return}
+const arr=po.data||[];
+root.innerHTML=`<button class="btn secondary" id="backBtn">← Back</button><section class="panel profilehead" style="margin-top:12px">${av(p,true)}<div class="grow"><h2 style="margin:0">${safe(p.display_name)}</h2><div class="muted">@${safe(p.username)}</div><div class="stats"><span><b>${arr.length}</b> posts</span></div>${safe(p.bio||'')}</div></section><h3>Posts</h3><div class="grid">${arr.map(x=>`<div class="tile">${x.media_url?media(x.media_url):`<span class="small" style="padding:7px">${safe(x.content)}</span>`}</div>`).join('')}</div>`;
+$('backBtn').onclick=()=>setPage('explore');
+};
+function openUser(id){if(id===user.id)return setPage('profile');viewId=id;setPage('user')}
+search=async function(){let t=$('term').value.trim().replace(/[%,]/g,'');if(!t)return;let r=await db.from('profiles').select('*').or(`username.ilike.%${t}%,display_name.ilike.%${t}%`).neq('id',user.id).limit(20);if(r.error)return say(r.error.message);let list=r.data||[];$('results').innerHTML=list.length?list.map(p=>`<div class="user" data-uid="${p.id}" style="cursor:pointer">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div></div>`).join(''):'<p class="muted">No people found.</p>';document.querySelectorAll('[data-uid]').forEach(x=>x.onclick=()=>openUser(x.dataset.uid))};</script></body></html>

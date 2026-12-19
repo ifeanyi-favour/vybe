@@ -203,4 +203,56 @@ if(current==='home'){document.querySelectorAll('article.panel').forEach(a=>{cons
 if(current==='explore'){const root=$('main');if(!$('exGrid')){const sec=document.createElement('div');sec.innerHTML='<h3>Latest posts</h3><div class="grid" id="exGrid"><p class="muted small">Loading…</p></div>';root.appendChild(sec);const r=await db.from('posts').select('id,content,media_url,created_at').order('created_at',{ascending:false}).limit(30),g=$('exGrid');if(!g)return;if(r.error){g.innerHTML='<p class="muted small">'+safe(r.error.message)+'</p>';return}g.innerHTML=(r.data||[]).map(mkTile).join('')||'<p class="muted small">No posts yet.</p>';g.querySelectorAll('[data-pid]').forEach(t=>t.onclick=()=>openPost(t.dataset.pid))}}
 if(current==='profile'||current==='user'){const uid=current==='user'?viewId:user.id,tiles=[...document.querySelectorAll('#main .grid .tile')];if(tiles.length&&uid){const r=await db.from('posts').select('id').eq('user_id',uid).order('created_at',{ascending:false});(r.data||[]).forEach((x,i)=>{const t=tiles[i];if(t){t.dataset.pid=x.id;t.style.cursor='pointer';t.onclick=()=>openPost(x.id)}})}}
 if(current==='notifications'){const els=[...document.querySelectorAll('#main [data-nid]')];if(els.length){const r=await db.from('notifications').select('id,post_id').in('id',els.map(x=>x.dataset.nid)),m={};(r.data||[]).forEach(x=>m[x.id]=x.post_id);els.forEach(x=>{const pid=m[x.dataset.nid];if(pid&&x.dataset.type!=='follow')x.onclick=()=>openPost(pid)})}}
+};let settingsSub=null;
+function openSettings(sub){settingsSub=sub||null;setPage('settings')}
+const svgMenu='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+async function renderSettings(){
+if(typeof stopChat==='function')stopChat();
+const root=$('main');
+const head=t=>`<div class="row" style="margin-bottom:14px"><button class="btn secondary" id="sBack">←</button><h2 style="margin:0">${t}</h2></div>`;
+const bind=()=>{$('sBack').onclick=()=>settingsSub?openSettings(null):setPage('home')};
+const label=t=>`<div class="muted small" style="margin:18px 0 6px">${t}</div>`;
+if(!settingsSub){
+let R={admin:false};try{if(typeof loadRoles==='function')R=await loadRoles()}catch(e){}
+const item=(k,t,s)=>`<div class="user" data-s="${k}" style="cursor:pointer;padding:16px 4px"><div class="grow">${t}${s?`<div class="muted small">${s}</div>`:''}</div><span class="muted">›</span></div>`;
+root.innerHTML=head('Settings and activity')+label('Your account')+item('password','Change password','Update your sign-in password')+item('email','Change email','Currently '+safe(user.email||''))+label('How you use VYBE')+item('likes','Posts you liked')+item('comments','Your comments')+label('Who can interact with you')+item('blocked','Blocked accounts')+(R.admin?label('Admin')+item('admin','Admin dashboard','Reports and bans'):'')+label('More info')+item('about','About VYBE')+'<div class="user" id="sLogout" style="cursor:pointer;padding:16px 4px;color:#ff6685"><b>Log out</b></div>';
+bind();
+root.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const k=x.dataset.s;if(k==='admin')setPage('admin');else openSettings(k)});
+$('sLogout').onclick=()=>$('logout').click();return}
+if(settingsSub==='password'){
+root.innerHTML=head('Change password')+'<section class="panel"><input class="field" id="np1" type="password" placeholder="New password (at least 8 characters)" autocomplete="new-password"><input class="field" id="np2" type="password" placeholder="Repeat new password" autocomplete="new-password"><button class="btn" id="npSave">Update password</button><p id="npMsg" class="small" style="min-height:18px"></p></section>';bind();
+$('npSave').onclick=async()=>{const a=$('np1').value,b=$('np2').value,m=$('npMsg');m.style.color='#ffb7b7';if(a.length<8){m.textContent='Use at least 8 characters.';return}if(a!==b){m.textContent='The two passwords do not match.';return}$('npSave').disabled=true;const r=await db.auth.updateUser({password:a});$('npSave').disabled=false;if(r.error){m.textContent=r.error.message;return}m.style.color='#9fe3bd';m.textContent='Password updated.';$('np1').value='';$('np2').value=''};return}
+if(settingsSub==='email'){
+root.innerHTML=head('Change email')+'<section class="panel"><p class="muted small">Current: '+safe(user.email||'')+'</p><input class="field" id="ne" type="email" placeholder="New email address"><button class="btn" id="neSave">Update email</button><p id="neMsg" class="small" style="min-height:18px"></p></section>';bind();
+$('neSave').onclick=async()=>{const v=$('ne').value.trim(),m=$('neMsg');m.style.color='#ffb7b7';if(!v){m.textContent='Enter an email address.';return}$('neSave').disabled=true;const r=await db.auth.updateUser({email:v},{emailRedirectTo:'https://ifeanyi-favour.github.io/vybe/'});$('neSave').disabled=false;if(r.error){m.textContent=r.error.message;return}m.style.color='#9fe3bd';m.textContent='Check your inbox to confirm the change. You may need to confirm on both your old and new address.'};return}
+if(settingsSub==='likes'){
+root.innerHTML=head('Posts you liked')+'<div class="grid" id="sGrid"><p class="muted small">Loading…</p></div>';bind();
+const l=await db.from('likes').select('post_id').eq('user_id',user.id).limit(200),ids=(l.data||[]).map(x=>x.post_id),g=$('sGrid');if(!g)return;
+if(!ids.length){g.outerHTML='<p class="muted">You have not liked any posts yet.</p>';return}
+const p=await db.from('posts').select('id,content,media_url,created_at').in('id',ids).order('created_at',{ascending:false}).limit(60);
+g.innerHTML=(p.data||[]).map(mkTile).join('')||'<p class="muted small">Those posts are no longer available.</p>';g.querySelectorAll('[data-pid]').forEach(t=>t.onclick=()=>openPost(t.dataset.pid));return}
+if(settingsSub==='comments'){
+root.innerHTML=head('Your comments')+'<div id="sList"><p class="muted small">Loading…</p></div>';bind();
+const c=await db.from('comments').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),box=$('sList');if(!box)return;
+if(c.error){box.innerHTML='<p class="muted">'+safe(c.error.message)+'</p>';return}
+box.innerHTML=(c.data||[]).length?c.data.map(x=>`<div class="user" data-p="${x.post_id}" style="cursor:pointer"><div class="grow"><div style="overflow-wrap:anywhere">${safe(x.content)}</div><div class="muted small">${new Date(x.created_at).toLocaleString()}</div></div><span class="muted">›</span></div>`).join(''):'<p class="muted">You have not commented yet.</p>';
+box.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>openPost(x.dataset.p));return}
+if(settingsSub==='blocked'){
+root.innerHTML=head('Blocked accounts')+'<div id="sList"><p class="muted small">Loading…</p></div>';bind();
+const b=await db.from('blocks').select('blocked_id').eq('blocker_id',user.id),ids=(b.data||[]).map(x=>x.blocked_id),box=$('sList');if(!box)return;
+if(!ids.length){box.innerHTML='<p class="muted">You have not blocked anyone.</p>';return}
+const pf=await db.from('profiles').select('*').in('id',ids);
+box.innerHTML=(pf.data||[]).map(p=>`<div class="user">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div><button class="btn secondary" data-ub="${p.id}">Unblock</button></div>`).join('');
+box.querySelectorAll('[data-ub]').forEach(x=>x.onclick=async()=>{x.disabled=true;const r=await db.from('blocks').delete().eq('blocker_id',user.id).eq('blocked_id',x.dataset.ub);if(r.error){x.disabled=false;return say(r.error.message)}x.closest('.user').remove();say('Unblocked.')});return}
+if(settingsSub==='about'){
+root.innerHTML=head('About VYBE')+'<section class="panel"><b>VYBE</b><p class="muted">Your people. Your space.</p><p class="muted small">VYBE is in early access, so things may change or break. Messages are stored on VYBE servers and are not end-to-end encrypted.</p></section>';bind()}
+}
+const _renderSet=render;
+render=async function(){
+if(current==='settings'){await renderSettings();return}
+await _renderSet();
+const hd=document.querySelector('.topmobile');
+if(hd&&!$('menuBtn')){const b=document.createElement('button');b.className='nav';b.id='menuBtn';b.innerHTML=svgMenu;b.style.width='auto';b.onclick=()=>openSettings(null);hd.insertBefore(b,hd.firstChild)}
+const sb=document.querySelector('.sidebar'),lo=$('logout');
+if(sb&&lo&&!$('menuNav')){const n=document.createElement('button');n.className='nav';n.id='menuNav';n.innerHTML=svgMenu+'<span style="margin-left:12px">Settings</span>';n.onclick=()=>openSettings(null);sb.insertBefore(n,lo)}
 };</script></body></html>

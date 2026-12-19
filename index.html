@@ -475,17 +475,20 @@ if(current==='home'){const arts=[...document.querySelectorAll('article.panel')].
       }
     }
     window.dispatchEvent(new CustomEvent('vybe:create', { detail: { action } }));
-  });
-}
-document.addEventListener('click', (e) => {
-  const plusBtn = e.target.closest(
-    '[data-nav="create"], [data-page="create"], .nav-create, #createBtn, button[aria-label*="Create" i]'
-  );
+  });(function bindVybePlusBtn() {
+  const plusBtn =
+    document.getElementById('plusBtn') ||
+    document.querySelector('[data-nav="create"], [data-page="create"], .nav-create, #createBtn, button[aria-label*="Create" i]');
+
   if (!plusBtn) return;
-  e.preventDefault();
-  e.stopPropagation();
-  if (typeof window.vybeOpenCreateSheet === 'function') {
-    window.vybeOpenCreateSheet();
-  }
-}, true);
-</script></body></html>
+
+  plusBtn.onclick = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof window.vybeOpenCreateSheet === 'function') {
+      window.vybeOpenCreateSheet();
+    }
+    return false;
+  };
+})();
+  </script></body></html>

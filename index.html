@@ -292,4 +292,84 @@ hd.querySelectorAll(':scope>div:not(.brand):not(#hdrRight)').forEach(d=>{if(!d.c
 document.querySelectorAll('.brand').forEach(b=>{if(b.dataset.tap)return;b.dataset.tap='1';b.style.cursor='pointer';b.onclick=()=>{if(!user)return;if(current==='home')scrollTo({top:0,behavior:'smooth'});else setPage('home')}});
 if(current==='settings'&&!settingsSub){const first=document.querySelector('#main > .muted.small');if(first&&!$('appearRow')){first.insertAdjacentHTML('beforebegin','<div class="muted small" style="margin:18px 0 6px">Display</div><div class="user" id="appearRow" style="cursor:pointer;padding:16px 4px"><div class="grow">Appearance<div class="muted small">'+({dark:'Dark',light:'Light',system:'Match my device'}[getTheme()]||'Dark')+'</div></div><span class="muted">›</span></div>');$('appearRow').onclick=()=>openSettings('appearance')}}
 if(current==='home'){const arts=[...document.querySelectorAll('article.panel')].filter(a=>a.querySelector('[data-like]')&&!a.dataset.tm);if(arts.length){arts.forEach(a=>a.dataset.tm='1');const ids=arts.map(a=>a.querySelector('[data-like]').dataset.like),r=await db.from('posts').select('id,created_at').in('id',ids),m={};(r.data||[]).forEach(x=>m[String(x.id)]=x.created_at);arts.forEach(a=>{const id=a.querySelector('[data-like]').dataset.like,t=a.querySelector('.posthead .muted.small');if(t&&m[id])t.textContent=t.textContent.replace(/·.*$/,'· '+ago(m[id]))})}}
-};</script></body></html>
+};{
+  const s = document.createElement('style');
+  s.id = 'vybeHeaderPolish';
+  s.textContent = `
+    /* Sticky top bar that smoothly hides on scroll down */
+    .topmobile {
+      position: sticky !important;
+      top: 0;
+      z-index: 40;
+      transition: transform .22s cubic-bezier(.4, 0, .2, 1);
+      will-change: transform;
+    }
+    .topmobile.hdr-hidden {
+      transform: translateY(-100%);
+    }
+
+    /* Clean, mature Instagram-style text wordmark */
+    .topmobile .brand svg,
+    .topmobile .brand img {
+      display: none !important;
+    }
+    .topmobile .brand {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+      font-size: 23px !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.04em !important;
+      background: none !important;
+      -webkit-background-clip: initial !important;
+      -webkit-text-fill-color: currentColor !important;
+      color: #fff !important;
+    }
+    html[data-theme=light] .topmobile .brand {
+      color: #000 !important;
+    }
+
+    /* Hide the 3-line menu icon everywhere except Profile */
+    #menuBtn {
+      display: none !important;
+    }
+    body[data-vybe-page="profile"] #menuBtn {
+      display: inline-flex !important;
+    }
+  `;
+  document.head.appendChild(s);
+}
+
+/* Scroll listener: hide header on scroll down, show on scroll up */
+(function () {
+  let lastY = window.scrollY || 0;
+  let ticking = false;
+
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY || 0;
+      const hd = document.querySelector('.topmobile');
+      if (hd) {
+        if (y > 60 && y > lastY + 4) {
+          hd.classList.add('hdr-hidden');
+        } else if (y < lastY - 4 || y <= 10) {
+          hd.classList.remove('hdr-hidden');
+        }
+      }
+      lastY = Math.max(0, y);
+      ticking = false;
+    });
+  }, { passive: true });
+})();
+
+/* Keep body[data-vybe-page] synced so #menuBtn only shows on Profile */
+(function () {
+  const _prevRender = render;
+  render = async function () {
+    await _prevRender();
+    document.body.dataset.vybePage = typeof current !== 'undefined' ? current : '';
+    const hd = document.querySelector('.topmobile');
+    if (hd) hd.classList.remove('hdr-hidden');
+  };
+})();
+</script></body></html>

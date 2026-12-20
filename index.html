@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <link rel="icon" type="image/svg+xml" href="assets/vybe-mark.svg">
-  <link rel="apple-touch-icon" href="assets/vybe-mark.svg">
+  <meta name="description" content="VYBE is your people, your space. Share moments and connect with your community.">
+  <meta name="application-name" content="VYBE">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VYBE">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/vybe-mark.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/vybe-icon-180.png">
   <title>VYBE</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
   <style>
@@ -158,6 +165,8 @@
       </form>
       <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
       <p class="auth-switch" id="authSwitch"></p>
+      <button class="btn secondary hidden" id="installAppButton" type="button" data-install-app style="width:100%;margin-top:16px">Install VYBE</button>
+      <p class="small muted" style="text-align:center;margin-top:12px">Android: use your browser menu to install. iPhone: tap Share, then Add to Home Screen.</p>
     </div>
   </section>
 
@@ -196,6 +205,31 @@
     const $ = id => document.getElementById(id);
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const toast = (message) => { const el=$('toast'); el.textContent=message; el.classList.remove('hidden'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.add('hidden'),3200); };
+    let installPromptEvent = null;
+    window.addEventListener('beforeinstallprompt',event=>{
+      event.preventDefault();
+      installPromptEvent=event;
+      document.querySelectorAll('[data-install-app]').forEach(button=>button.classList.remove('hidden'));
+    });
+    window.addEventListener('appinstalled',()=>{
+      installPromptEvent=null;
+      document.querySelectorAll('[data-install-app]').forEach(button=>button.classList.add('hidden'));
+      toast('VYBE is installed on your device.');
+    });
+    async function promptInstall(){
+      if(!installPromptEvent){toast('Use your browser menu to install VYBE.');return}
+      const promptEvent=installPromptEvent;
+      installPromptEvent=null;
+      document.querySelectorAll('[data-install-app]').forEach(button=>button.classList.add('hidden'));
+      try{
+        await promptEvent.prompt();
+        const choice=await promptEvent.userChoice;
+        if(choice.outcome==='accepted')toast('VYBE added to your home screen.');
+      }catch(error){
+        console.error('VYBE install prompt failed:',error);
+        toast('Could not open the install prompt. Use your browser menu to install VYBE.');
+      }
+    }
 
     const icons = {
       home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>',
@@ -828,7 +862,8 @@
 
     function openSettings(){
       currentPage='settings';buildNav();
-      $('main').innerHTML=`<h1 style="font-size:20px">Settings</h1><button class="settings-row" id="themeSetting"><span>Appearance</span><span class="muted">${document.documentElement.classList.contains('light')?'Light':'Dark'} ›</span></button><button class="settings-row" id="passwordSetting"><span>Change password</span><span class="muted">›</span></button><button class="settings-row" id="blockedSetting"><span>Blocked accounts</span><span class="muted">›</span></button>${roles.admin?'<button class="settings-row" id="adminSetting"><span>Moderation dashboard</span><span class="muted">›</span></button>':''}<button class="settings-row" id="logoutSetting"><span style="color:var(--danger)">Log out</span></button>`;
+      $('main').innerHTML=`<h1 style="font-size:20px">Settings</h1><button class="settings-row ${installPromptEvent?'':'hidden'}" id="installAppSetting" data-install-app><span>Install VYBE</span><span class="muted">›</span></button><button class="settings-row" id="themeSetting"><span>Appearance</span><span class="muted">${document.documentElement.classList.contains('light')?'Light':'Dark'} ›</span></button><button class="settings-row" id="passwordSetting"><span>Change password</span><span class="muted">›</span></button><button class="settings-row" id="blockedSetting"><span>Blocked accounts</span><span class="muted">›</span></button>${roles.admin?'<button class="settings-row" id="adminSetting"><span>Moderation dashboard</span><span class="muted">›</span></button>':''}<button class="settings-row" id="logoutSetting"><span style="color:var(--danger)">Log out</span></button><p class="small muted">If no install button appears, use your browser menu to install VYBE or add it to your home screen.</p>`;
+      if($('installAppSetting'))$('installAppSetting').onclick=promptInstall;
       $('themeSetting').onclick=()=>openThemeModal();
       $('passwordSetting').onclick=()=>openPasswordModal();
       $('blockedSetting').onclick=renderBlockedUsers;
@@ -866,6 +901,12 @@
     $('logoutBtn').onclick=logout;
     $('profileSettings').onclick=openSettings;
     $('mobileMessages').onclick=()=>setPage('messages');
+    $('installAppButton').onclick=promptInstall;
+    if('serviceWorker' in navigator&&window.isSecureContext){
+      const registerServiceWorker=()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.error('VYBE service worker registration failed:',error));
+      if(document.readyState==='complete')registerServiceWorker();
+      else window.addEventListener('load',registerServiceWorker,{once:true});
+    }
   })();
   </script>
 </body>

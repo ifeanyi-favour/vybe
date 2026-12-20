@@ -29,6 +29,12 @@ python3 -m http.server 4173
 
 Open `http://localhost:4173`.
 
+## Install VYBE on a phone
+
+VYBE is installable from its HTTPS website. On Android, open VYBE in Chrome and choose **Install VYBE** or **Install app** from the browser menu. On iPhone, open VYBE in Safari, tap **Share**, then **Add to Home Screen**.
+
+The service worker caches only the app shell and static brand icons. Signing in, feeds, uploads, and other Supabase features still require an internet connection; Supabase and user content are not cached by the service worker.
+
 ## Supabase setup
 
 1. Create or open your Supabase project.

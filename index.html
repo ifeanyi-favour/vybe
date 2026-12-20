@@ -110,9 +110,32 @@
     .modal{width:min(440px,100%);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px}
     .modal h2{margin-top:0}
     .modal-actions{display:flex;gap:8px;margin-top:14px}
+    .camera-root{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px);background:#050506;color:#fff}
+    .camera-topbar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:48px}
+    .camera-topbar h2{margin:0;text-align:center;font-size:17px}
+    .camera-icon-button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center}
+    .camera-icon-button svg{width:25px;height:25px}
+    .camera-stage{position:relative;flex:1;min-height:180px;margin:12px 0 16px;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 30%,#27252d,#111114 62%,#080809);display:grid;place-items:center}
+    .camera-stage video,.camera-stage img{width:100%;height:100%;object-fit:cover}
+    .camera-stage img{object-fit:contain;background:#050506}
+    .camera-message{position:absolute;left:22px;right:22px;bottom:20px;padding:12px 14px;border:1px solid #ffffff20;border-radius:12px;background:#0008;color:#fff;text-align:center;font-size:13px;backdrop-filter:blur(12px)}
+    .camera-controls{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;justify-items:center;min-height:82px}
+    .gallery-button,.flip-button{width:52px;height:52px;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:16px;background:#ffffff12;color:white}
+    .gallery-button svg,.flip-button svg{width:25px;height:25px}
+    .shutter-button{width:76px;height:76px;border:4px solid white;border-radius:50%;background:transparent;display:grid;place-items:center}
+    .shutter-button span{width:58px;height:58px;border-radius:50%;background:#fff;transition:transform .12s}
+    .shutter-button:active span{transform:scale(.9)}
+    .camera-hint{text-align:center;color:#aaa;font-size:12px;margin:2px 0 8px}
+    .camera-compose{display:grid;gap:10px;padding-bottom:8px}
+    .camera-compose textarea{min-height:68px;max-height:120px;background:#151518;border-color:#323238}
+    .camera-compose-actions{display:flex;gap:10px}
+    .camera-compose-actions button{flex:1}
+    .camera-file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    .profile-settings-button{margin-right:6px}
+    .mobile-page-title{font-size:16px;font-weight:700;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     html.light .brand-wordmark{background:linear-gradient(100deg,#5549e8 10%,#a33fd1 58%,#d93877);color:transparent;-webkit-background-clip:text;background-clip:text}
     @media(max-width:900px){.sidebar{width:72px}.sidebar .brand{justify-content:center;padding:8px 16px 28px}.sidebar .brand-wordmark{display:none}.sidebar .brand img{width:38px;height:38px}.nav span{display:none}.nav{justify-content:center}.nav-bottom{left:12px}.main-wrap{margin-left:72px}.main{width:min(630px,calc(100vw - 72px))}}
-    @media(max-width:680px){.sidebar{display:none}.main-wrap{margin-left:0}.main{width:100%;padding:0 10px 82px}.mobile-header{display:flex;position:sticky;top:0;z-index:30;height:58px;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg)}.mobile-header .brand{font-size:21px}.mobile-nav{display:flex;position:fixed;z-index:40;bottom:0;left:0;right:0;height:58px;padding-bottom:env(safe-area-inset-bottom);align-items:center;justify-content:space-around;border-top:1px solid var(--line);background:var(--bg)}.mobile-nav button{width:20%;height:58px;border:0;background:transparent;color:var(--text);display:grid;place-items:center}.mobile-nav svg{width:25px;height:25px}.mobile-nav button.active svg{stroke-width:2.5}.auth-card{border:0;background:transparent;padding:20px}.post-media{width:100%;margin:0}.profile-head{gap:18px;padding:18px 4px}.avatar.big{width:82px;height:82px}.stats{gap:14px}.profile-grid{gap:2px}.composer{border:1px solid var(--line);border-radius:10px;background:var(--panel)}}
+    @media(max-width:680px){.sidebar{display:none}.main-wrap{margin-left:0}.main{width:100%;padding:0 10px 82px}.mobile-header{display:flex;position:sticky;top:0;z-index:30;height:58px;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg)}.mobile-header .brand{font-size:21px}.mobile-page-title{position:absolute;left:50%;transform:translateX(-50%)}.mobile-nav{display:flex;position:fixed;z-index:40;bottom:0;left:0;right:0;height:58px;padding-bottom:env(safe-area-inset-bottom);align-items:center;justify-content:space-around;border-top:1px solid var(--line);background:var(--bg)}.mobile-nav button{width:20%;height:58px;border:0;background:transparent;color:var(--text);display:grid;place-items:center}.mobile-nav button[data-page=create]{color:var(--text)}.mobile-nav button[data-page=create] svg{width:29px;height:29px}.mobile-nav svg{width:25px;height:25px}.mobile-nav button.active svg{stroke-width:2.5}.auth-card{border:0;background:transparent;padding:20px}.post-media{width:100%;margin:0}.profile-head{gap:18px;padding:18px 4px}.avatar.big{width:82px;height:82px}.stats{gap:14px}.profile-grid{gap:2px}.composer{border:1px solid var(--line);border-radius:10px;background:var(--panel)}}
     html.light{color-scheme:light;--bg:#fff;--panel:#fff;--soft:#f4f4f6;--line:#dbdbdf;--text:#111;--muted:#737378}
   </style>
 </head>
@@ -148,12 +171,15 @@
       </div>
     </aside>
     <header class="mobile-header">
-      <div class="brand"><img src="assets/vybe-mark.svg" alt=""><span class="brand-wordmark">VYBE</span></div>
-      <div class="row"><button class="action" id="mobileSettings" aria-label="Settings"></button><button class="action" id="mobileMessages" aria-label="Messages"></button></div>
+      <button class="action profile-settings-button hidden" id="profileSettings" aria-label="Settings"></button>
+      <div class="brand" id="mobileBrand"><img src="assets/vybe-mark.svg" alt=""><span class="brand-wordmark">VYBE</span></div>
+      <div class="mobile-page-title hidden" id="mobilePageTitle"></div>
+      <button class="action" id="mobileMessages" aria-label="Messages"></button>
     </header>
     <div class="main-wrap"><main id="main" class="main"></main></div>
     <nav class="mobile-nav" id="mobileNav"></nav>
   </div>
+  <div id="cameraRoot" class="camera-root hidden" aria-label="Create a post"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
@@ -163,6 +189,7 @@
     const SUPABASE_KEY = 'sb_publishable_Ki7y4n-AL4JB8W4Dwvdo2A_3m74KwFC';
     let supabase = null, user = null, profile = null, currentPage = 'home';
     let signupMode = false, authBusy = false, chatWith = null, chatTimer = null, feedMode = 'following';
+    let cameraStream = null, cameraFile = null, cameraObjectUrl = null, cameraFacing = 'environment', cameraRequestId = 0, createReturnPage = 'home';
     let profiles = [], roles = {admin:false,banned:false};
     let recoveryPending = new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'||new URLSearchParams(location.search).get('type')==='recovery';
 
@@ -174,6 +201,10 @@
       home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>',
       search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
       add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
+      create:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 6-12 12M6 6l12 12"/></svg>',
+      gallery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+      flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><circle cx="12" cy="13" r="3.5"/><path d="M7 3 4 6l3 3M17 21l3-3-3-3"/></svg>',
       messages:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.2A8 8 0 1 1 21 12z"/></svg>',
       notifications:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20h4"/></svg>',
       profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
@@ -187,14 +218,19 @@
     function buildNav(){
       const items=[['home','Home','home'],['search','Search','search'],['messages','Messages','messages'],['notifications','Notifications','notifications'],['profile','Profile','profile']];
       $('sideNav').innerHTML=items.map(x=>navItem(...x)).join('')+(roles.admin?navItem('admin','Admin','settings'):'');
-      $('mobileNav').innerHTML=items.map(([p,l,i])=>`<button class="${currentPage===p?'active':''}" data-page="${p}" aria-label="${l}">${icons[i]}</button>`).join('');
+      const mobileItems=[['home','Home','home'],['search','Search','search'],['create','Create','create'],['notifications','Notifications','notifications'],['profile','Profile','profile']];
+      $('mobileNav').innerHTML=mobileItems.map(([p,l,i])=>`<button class="${currentPage===p?'active':''}" data-page="${p}" aria-label="${l}">${icons[i]}</button>`).join('');
       $('settingsNav').innerHTML=icons.settings+'<span>Settings</span>';
       $('logoutBtn').innerHTML=icons.logout+'<span>Log out</span>';
-      $('mobileSettings').innerHTML=icons.settings;
+      $('profileSettings').innerHTML=icons.settings;
+      $('profileSettings').classList.toggle('hidden',currentPage!=='profile');
+      $('mobileBrand').classList.toggle('hidden',currentPage==='profile');
+      $('mobilePageTitle').classList.toggle('hidden',currentPage!=='profile');
+      $('mobilePageTitle').textContent=currentPage==='profile'?`@${profile.username}`:'';
       $('mobileMessages').innerHTML=icons.messages;
-      document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>setPage(el.dataset.page));
+      document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>el.dataset.page==='create'?openCreate():setPage(el.dataset.page));
     }
-    function setPage(page){ stopChat(); currentPage=page; buildNav(); render(); }
+    function setPage(page){ if(currentPage==='create'&&page!=='create')stopCamera();stopChat();currentPage=page;buildNav();render(); }
 
     function setAuthMessage(message,error=true){ const el=$('authMessage'); el.textContent=message||''; el.style.color=error?'#ff9aa2':'#78d6a3'; }
     function updateAuthMode(){
@@ -361,6 +397,123 @@
       if(!url) return '';
       if(/\.(mp4|webm|mov)(\?|$)/i.test(url)) return `<video class="post-media" src="${esc(url)}" controls playsinline></video>`;
       return `<img class="post-media" src="${esc(url)}" alt="Post media" loading="lazy">`;
+    }
+
+    function stopCamera(){
+      cameraRequestId++;
+      if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}
+    }
+    function openCreate(){
+      if(currentPage!=='create')createReturnPage=currentPage;
+      setPage('create');
+    }
+    function closeCreate(){
+      stopCamera();
+      if(cameraObjectUrl){URL.revokeObjectURL(cameraObjectUrl);cameraObjectUrl=null}
+      cameraFile=null;
+      $('cameraRoot').classList.add('hidden');
+      setPage(createReturnPage==='create'?'home':createReturnPage);
+    }
+    async function startCamera(){
+      const requestId=++cameraRequestId;
+      const message=$('cameraMessage');
+      if(!navigator.mediaDevices?.getUserMedia){
+        message.textContent='Live camera is unavailable here. Tap the camera button to use your device camera, or choose a photo.';
+        return;
+      }
+      message.textContent='Allow camera access to take a photo. Your camera stays on this screen only.';
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cameraFacing}},audio:false});
+        if(requestId!==cameraRequestId||currentPage!=='create'){stream.getTracks().forEach(track=>track.stop());return}
+        cameraStream=stream;
+        const video=$('cameraVideo');
+        video.srcObject=stream;
+        await video.play().catch(()=>{});
+        message.textContent='Tap the shutter to take a photo.';
+      }catch(error){
+        if(requestId!==cameraRequestId)return;
+        message.textContent=error.name==='NotAllowedError'||error.name==='PermissionDeniedError'
+          ?'Camera permission was declined. Tap the camera button to use your device camera, or choose a photo.'
+          :'Could not open the camera. Tap the camera button to use your device camera, or choose a photo.';
+      }
+    }
+    function renderCreate(){
+      const root=$('cameraRoot');
+      root.classList.remove('hidden');
+      root.innerHTML=`<header class="camera-topbar"><button class="camera-icon-button" id="closeCamera" aria-label="Close">${icons.close}</button><h2>Create a post</h2><span></span></header>
+        <div class="camera-stage"><video id="cameraVideo" autoplay playsinline muted></video><img id="cameraStill" class="hidden" alt="Photo preview"><div class="camera-message" id="cameraMessage" role="status" aria-live="polite">Opening camera…</div></div>
+        <div class="camera-controls" id="cameraControls"><button class="gallery-button" id="openGallery" aria-label="Choose from gallery">${icons.gallery}</button><button class="shutter-button" id="takePhoto" aria-label="Take photo"><span></span></button><button class="flip-button" id="flipCameraBottom" aria-label="Switch camera">${icons.flip}</button></div>
+        <p class="camera-hint" id="cameraHint">PHOTO</p>
+        <section class="camera-compose hidden" id="cameraCompose"><textarea class="field" id="cameraCaption" maxlength="2000" placeholder="Write a caption…"></textarea><div class="camera-compose-actions"><button class="btn secondary" id="retakePhoto">Retake</button><button class="btn" id="shareCameraPost">Share post</button></div></section>
+        <input class="camera-file-input" id="cameraPicker" type="file" accept="image/*" capture="environment" aria-label="Take a photo">
+        <input class="camera-file-input" id="galleryPicker" type="file" accept="image/*" aria-label="Choose a photo from gallery">`;
+      $('closeCamera').onclick=closeCreate;
+      $('flipCameraBottom').onclick=flipCamera;
+      $('openGallery').onclick=()=>{$('galleryPicker').value='';$('galleryPicker').click()};
+      $('galleryPicker').onchange=()=>useCameraFile($('galleryPicker').files[0]);
+      $('cameraPicker').onchange=()=>useCameraFile($('cameraPicker').files[0]);
+      $('takePhoto').onclick=takeCameraPhoto;
+      $('retakePhoto').onclick=retakeCameraPhoto;
+      $('shareCameraPost').onclick=publishCameraPost;
+      startCamera();
+    }
+    function useCameraFile(file){
+      if(!file)return;
+      if(!file.type.startsWith('image/')){toast('Choose an image.');return}
+      if(file.size>50*1024*1024){toast('Choose a photo smaller than 50 MB.');return}
+      stopCamera();
+      if(cameraObjectUrl)URL.revokeObjectURL(cameraObjectUrl);
+      cameraFile=file;
+      cameraObjectUrl=URL.createObjectURL(file);
+      $('cameraVideo').classList.add('hidden');
+      $('cameraStill').src=cameraObjectUrl;
+      $('cameraStill').classList.remove('hidden');
+      $('cameraMessage').textContent='Photo ready — add a caption or share it now.';
+      $('cameraControls').classList.add('hidden');
+      $('cameraHint').classList.add('hidden');
+      $('cameraCompose').classList.remove('hidden');
+    }
+    function takeCameraPhoto(){
+      const video=$('cameraVideo');
+      if(!cameraStream||!video.videoWidth){$('cameraPicker').value='';$('cameraPicker').click();return}
+      const canvas=document.createElement('canvas');
+      canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+      canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+      canvas.toBlob(blob=>{
+        if(!blob){toast('Could not capture that photo. Try again.');return}
+        useCameraFile(new File([blob],`vybe-${Date.now()}.jpg`,{type:'image/jpeg'}));
+      },'image/jpeg',0.92);
+    }
+    function retakeCameraPhoto(){
+      cameraFile=null;
+      if(cameraObjectUrl){URL.revokeObjectURL(cameraObjectUrl);cameraObjectUrl=null}
+      $('cameraStill').removeAttribute('src');
+      $('cameraStill').classList.add('hidden');
+      $('cameraVideo').classList.remove('hidden');
+      $('cameraControls').classList.remove('hidden');
+      $('cameraHint').classList.remove('hidden');
+      $('cameraCompose').classList.add('hidden');
+      $('cameraMessage').textContent='Opening camera…';
+      startCamera();
+    }
+    async function flipCamera(){
+      cameraFacing=cameraFacing==='environment'?'user':'environment';
+      stopCamera();
+      await startCamera();
+    }
+    async function publishCameraPost(){
+      if(!cameraFile){toast('Take or choose a photo first.');return}
+      const button=$('shareCameraPost');
+      button.disabled=true;
+      try{
+        const mediaUrl=await uploadFile('post-media',cameraFile);
+        const {error}=await supabase.from('posts').insert({user_id:user.id,content:$('cameraCaption').value.trim(),media_url:mediaUrl});
+        if(error)throw error;
+        toast('Post shared.');
+        createReturnPage='home';
+        closeCreate();
+      }catch(error){toast(error.message)}
+      finally{if($('shareCameraPost'))$('shareCameraPost').disabled=false}
     }
 
     async function renderHome(){
@@ -699,6 +852,7 @@
       buildNav();
       if(chatTimer)stopChat();
       if(currentPage==='home')await renderHome();
+      else if(currentPage==='create')renderCreate();
       else if(currentPage==='search')await renderSearch();
       else if(currentPage==='profile')await renderProfile();
       else if(currentPage==='messages')await renderMessages();
@@ -710,7 +864,7 @@
 
     $('settingsNav').onclick=openSettings;
     $('logoutBtn').onclick=logout;
-    $('mobileSettings').onclick=openSettings;
+    $('profileSettings').onclick=openSettings;
     $('mobileMessages').onclick=()=>setPage('messages');
   })();
   </script>

@@ -1,374 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230095f6'/%3E%3Cpath d='M16 18l16 30 16-30' fill='none' stroke='white' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>VYBE</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#000;--panel:#0b0b0d;--soft:#121215;--line:#26262b;--text:#f5f5f7;--muted:#a0a0a8;--blue:#0095f6;--danger:#ff5b69}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    img,video{display:block}
+    .hidden{display:none!important}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .brand{font-family:"Segoe UI",sans-serif;font-size:24px;font-weight:800;letter-spacing:-1.2px;font-style:italic}
+    .app-shell{min-height:100vh}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:245px;padding:28px 12px 16px;border-right:1px solid var(--line);background:var(--bg);z-index:20}
+    .sidebar .brand{padding:8px 12px 28px}
+    .nav{width:100%;height:52px;border:0;border-radius:8px;background:transparent;color:var(--text);display:flex;align-items:center;gap:15px;padding:0 12px;text-align:left;font-size:16px}
+    .nav:hover,.nav.active{background:var(--soft)}
+    .nav svg{width:25px;height:25px}
+    .nav.active svg{stroke-width:2.5}
+    .nav-bottom{position:absolute;left:12px;right:12px;bottom:16px}
+    .main-wrap{margin-left:245px;min-height:100vh}
+    .main{width:min(630px,calc(100vw - 245px));margin:0 auto;padding:24px 12px 60px}
+    .mobile-header,.mobile-nav{display:none}
+    .panel{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+    .row{display:flex;align-items:center;gap:10px}
+    .grow{flex:1;min-width:0}
+    .avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);color:white;font-weight:800}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .avatar.big{width:150px;height:150px;font-size:42px}
+    .btn{border:0;border-radius:8px;padding:9px 15px;background:var(--blue);color:white;font-weight:700}
+    .btn.secondary{background:var(--soft);border:1px solid var(--line);color:var(--text)}
+    .btn.danger{background:var(--danger)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .field{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--text);padding:11px 12px;outline:none}
+    .field:focus{border-color:#6a6a72}
+    textarea.field{resize:vertical}
+    .auth-page{min-height:100vh;display:grid;place-items:center;padding:20px}
+    .auth-card{width:min(390px,100%);border:1px solid var(--line);border-radius:14px;padding:36px 34px;background:var(--panel)}
+    .auth-card .brand{text-align:center;font-size:42px;margin-bottom:12px}
+    .auth-card h1{font-size:17px;text-align:center;margin:16px 0 20px}
+    .auth-card .field{margin:8px 0}
+    .auth-card .btn{width:100%;margin-top:8px}
+    .auth-message{min-height:20px;margin:10px 0 0;text-align:center;color:#ff9aa2}
+    .auth-switch{text-align:center;margin:18px 0 0}
+    .auth-switch a{color:var(--blue);font-weight:700;text-decoration:none}
+    .post-card{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0 16px;background:transparent}
+    .post-head{display:flex;align-items:center;gap:10px;padding:0 4px 9px}
+    .post-user{font-weight:700}
+    .post-menu{margin-left:auto;border:0;background:transparent;color:var(--text);font-size:18px}
+    .post-media{width:calc(100% + 24px);max-height:75vh;object-fit:cover;margin:0 -12px;background:#050505}
+    .post-media video{width:100%;max-height:75vh;object-fit:contain}
+    .post-actions{display:flex;align-items:center;gap:14px;padding:10px 3px 5px}
+    .action{border:0;padding:0;background:transparent;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+    .action svg{width:24px;height:24px}
+    .action.liked{color:#ff3040}
+    .action.liked svg{fill:currentColor}
+    .post-caption{padding:2px 3px 5px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .post-caption b{margin-right:6px}
+    .comments-link{border:0;background:transparent;color:var(--muted);padding:4px 3px}
+    .comments-preview{padding:2px 3px}
+    .comment-row{padding:4px 3px;overflow-wrap:anywhere}
+    .comment-row b{margin-right:6px}
+    .comment-form{display:flex;gap:8px;margin-top:8px}
+    .comment-form input{border:0!important;background:transparent!important;padding:8px 3px}
+    .comment-form button{border:0;background:transparent;color:var(--blue);font-weight:700}
+    .composer{display:flex;gap:12px;padding:12px;margin-bottom:16px}
+    .composer textarea{min-height:48px;border:0;background:transparent;padding:8px 4px}
+    .composer-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}
+    .composer-actions label{color:var(--blue);cursor:pointer;font-weight:700}
+    .composer-actions input{display:none}
+    .feed-tabs{display:flex;border-bottom:1px solid var(--line);margin:-8px 0 12px}
+    .feed-tab{flex:1;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:11px;font-weight:700}
+    .feed-tab.active{color:var(--text);border-bottom-color:var(--text)}
+    .profile-head{display:flex;align-items:center;gap:32px;padding:20px 8px 28px}
+    .profile-info{min-width:0}
+    .profile-name{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .profile-name h1{font-size:20px;margin:0}
+    .stats{display:flex;gap:24px;margin:14px 0}
+    .stats button{border:0;background:transparent;color:var(--text);padding:0}
+    .stats b{display:inline}
+    .profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+    .profile-tile{aspect-ratio:1;border:0;padding:0;background:var(--soft);overflow:hidden;position:relative}
+    .profile-tile img,.profile-tile video{width:100%;height:100%;object-fit:cover}
+    .profile-tile .text-tile{width:100%;height:100%;display:flex;align-items:center;padding:12px;color:var(--text);overflow:hidden}
+    .search-box{display:flex;gap:8px;margin-bottom:16px}
+    .search-box input{margin:0}
+    .user-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
+    .user-row.clickable{cursor:pointer}
+    .toast{position:fixed;left:50%;bottom:24px;z-index:100;transform:translateX(-50%);max-width:min(420px,calc(100vw - 32px));border:1px solid var(--line);border-radius:9px;background:#26262b;color:white;padding:11px 16px;font-weight:700;box-shadow:0 8px 30px #0008}
+    .empty{border:1px solid var(--line);border-radius:12px;padding:38px 20px;text-align:center;margin:16px 0}
+    .chat-list .user-row{border-radius:10px}
+    .chat-box{height:calc(100vh - 230px);min-height:360px;overflow-y:auto;padding:16px 8px;border:1px solid var(--line);border-radius:12px}
+    .bubble{max-width:75%;padding:9px 12px;margin:5px 0;border-radius:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+    .bubble.me{margin-left:auto;background:#3797f0;color:white}
+    .bubble.them{background:var(--soft)}
+    .settings-row{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:16px 4px;text-align:left}
+    .modal-backdrop{position:fixed;inset:0;z-index:80;background:#000b;display:grid;place-items:center;padding:20px}
+    .modal{width:min(440px,100%);max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px}
+    .modal h2{margin-top:0}
+    .modal-actions{display:flex;gap:8px;margin-top:14px}
+    @media(max-width:900px){.sidebar{width:72px}.sidebar .brand{font-size:0;padding:8px 16px 28px}.sidebar .brand:before{content:"V";font-size:28px;font-style:italic}.nav span{display:none}.nav{justify-content:center}.nav-bottom{left:12px}.main-wrap{margin-left:72px}.main{width:min(630px,calc(100vw - 72px))}}
+    @media(max-width:680px){.sidebar{display:none}.main-wrap{margin-left:0}.main{width:100%;padding:0 10px 82px}.mobile-header{display:flex;position:sticky;top:0;z-index:30;height:58px;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg)}.mobile-header .brand{font-size:21px}.mobile-nav{display:flex;position:fixed;z-index:40;bottom:0;left:0;right:0;height:58px;padding-bottom:env(safe-area-inset-bottom);align-items:center;justify-content:space-around;border-top:1px solid var(--line);background:var(--bg)}.mobile-nav button{width:20%;height:58px;border:0;background:transparent;color:var(--text);display:grid;place-items:center}.mobile-nav svg{width:25px;height:25px}.mobile-nav button.active svg{stroke-width:2.5}.auth-card{border:0;background:transparent;padding:20px}.post-media{width:100%;margin:0}.profile-head{gap:18px;padding:18px 4px}.avatar.big{width:82px;height:82px}.stats{gap:14px}.profile-grid{gap:2px}.composer{border:1px solid var(--line);border-radius:10px;background:var(--panel)}}
+    html.light{color-scheme:light;--bg:#fff;--panel:#fff;--soft:#f4f4f6;--line:#dbdbdf;--text:#111;--muted:#737378}
+  </style>
+</head>
+<body>
+  <section id="authPage" class="auth-page">
+    <div class="auth-card">
+      <div class="brand">VYBE</div>
+      <h1 id="authTitle">Welcome back</h1>
+      <form id="authForm">
+        <input class="field" id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+        <input class="field" id="authPassword" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
+        <input class="field hidden" id="authUsername" placeholder="Username" minlength="3" maxlength="30" autocomplete="username">
+        <button class="btn" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <p id="forgotLine" class="auth-switch"><a id="forgotPassword" href="#">Forgot password?</a></p>
+      <form id="recoveryForm" class="hidden">
+        <input class="field" id="recoveryPassword" type="password" minlength="8" autocomplete="new-password" placeholder="New password" required>
+        <input class="field" id="recoveryConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Confirm new password" required>
+        <button class="btn" type="submit">Update password</button>
+      </form>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <p class="auth-switch" id="authSwitch"></p>
+    </div>
+  </section>
 
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VYBE</title><meta name="theme-color" content="#080d1b"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script><style>
-:root{--bg:#080d1b;--panel:#111b30;--line:#24334f;--txt:#f3f6ff;--muted:#91a0bb;--blue:#367cff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#17315b,transparent 40%),var(--bg);color:var(--txt);font:15px system-ui}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.brand{font-size:27px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#fff,#55baff);color:transparent;background-clip:text}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(100deg,#367cff,#245fe0);color:white;font-weight:700}.secondary{background:#1b2a46;border:1px solid var(--line)}.field{display:block;width:100%;background:#0a1324;color:white;border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0;outline:none}.field:focus{border-color:var(--blue)}textarea{min-height:75px;resize:vertical}#auth{min-height:100vh;display:grid;place-items:center;padding:20px}.authbox{width:min(420px,100%);padding:30px;border:1px solid var(--line);background:#111b30;border-radius:23px}.authbox h1{margin-bottom:4px}.shell{max-width:1200px;margin:auto;padding:22px 18px;display:grid;grid-template-columns:210px minmax(0,650px) 240px;gap:25px}.sidebar{height:calc(100vh - 40px);position:sticky;top:20px;display:flex;flex-direction:column}.nav{display:block;width:100%;text-align:left;color:#c5d1e6;background:transparent;border:0;padding:14px;border-radius:12px;margin:3px 0}.nav.active,.nav:hover{background:#172744;color:white}.sidebottom{margin-top:auto}.main{min-width:0}.panel{background:linear-gradient(145deg,#121d33,#0f182a);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:15px}.row{display:flex;align-items:center;gap:12px}.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#286cff,#39d0ed);display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}.big{width:86px;height:86px;font-size:25px}.grow{flex:1;min-width:0}.posthead{display:flex;align-items:center;gap:10px}.postbody{white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 0}.media{width:100%;max-height:560px;object-fit:contain;background:#050912;border-radius:12px}.actions{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;display:flex;gap:18px}.action{border:0;background:transparent;color:#adbbd2;padding:5px 0}.liked{color:#ff6685}.comment{font-size:13px;border-top:1px solid #1d2a42;padding:7px 0}.commentform{display:flex;gap:8px}.commentform input{flex:1;min-width:0}.stories{display:flex;gap:14px;overflow:auto;padding:5px 0 16px}.story{text-align:center;min-width:62px}.ring{width:58px;height:58px;padding:3px;margin:auto auto 5px;border-radius:50%;background:linear-gradient(135deg,#367cff,#42d8e9)}.ring .avatar{width:100%;height:100%;border:3px solid #111b30}.profilehead{display:flex;gap:18px;align-items:center}.stats{display:flex;gap:17px;margin:10px 0}.stats b{display:block}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.tile{aspect-ratio:1;background:#15223a;border-radius:7px;overflow:hidden;display:grid;place-items:center}.tile img,.tile video{width:100%;height:100%;object-fit:cover}.user{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.right{position:sticky;top:20px;height:max-content}.topmobile,.bottom{display:none}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#edf4ff;color:#101a2b;padding:11px 16px;border-radius:10px;z-index:30;font-weight:650}
-@media(max-width:950px){.shell{grid-template-columns:175px minmax(0,650px);justify-content:center}.right{display:none}}@media(max-width:680px){.shell{display:block;padding:0 12px 78px}.sidebar{display:none}.topmobile{display:flex;position:sticky;top:0;z-index:10;background:#080d1bf2;align-items:center;justify-content:space-between;height:58px;border-bottom:1px solid var(--line)}.topmobile .brand{font-size:22px}.main{padding-top:12px}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:15;justify-content:space-around;background:#0d1729f5;border-top:1px solid var(--line);padding:10px 4px calc(10px + env(safe-area-inset-bottom))}.bottom button{border:0;background:transparent;color:#bdc9dc;font-size:20px}.bottom .active{color:#5aa6ff}.profilehead{gap:12px}.big{width:72px;height:72px}}
-</style></head><body>
-<section id="auth"><div class="authbox"><div class="brand">VYBE</div><p class="muted">Your people. Your space.</p><h1 id="authTitle">Welcome back</h1><p class="muted" id="authDesc">Sign in to continue.</p><form id="authForm"><input class="field" id="email" type="email" placeholder="Email address" required><input class="field" id="password" type="password" placeholder="Password" required><input class="field hidden" id="newusername" placeholder="Choose a username" minlength="3"><button class="btn" id="authButton" style="width:100%;margin-top:8px">Sign in</button></form><p id="authMessage" class="small" role="status" aria-live="polite" style="min-height:18px;color:#ffb7b7"></p><p class="muted small" id="switchLine">New to VYBE? <a id="switch" href="#" style="color:#65aaff">Create an account</a></p><p class="muted small">Use your email address to sign in. New accounts may need email confirmation.</p></div></section>
-<div id="app" class="hidden"><div class="shell"><aside class="sidebar"><div style="padding:8px 12px 28px"><div class="brand">VYBE</div><div class="muted small">Your people. Your space.</div></div><button class="nav active" data-page="home">⌂ &nbsp; Home</button><button class="nav" data-page="explore">⌕ &nbsp; Explore</button><button class="nav" data-page="messages">✉ &nbsp; Messages <span class="muted small">Soon</span></button><button class="nav" data-page="notifications">♧ &nbsp; Notifications <span class="muted small">Soon</span></button><button class="nav" data-page="profile">◉ &nbsp; Profile</button><button class="nav sidebottom" id="logout">↪ &nbsp; Log out</button></aside><header class="topmobile"><div class="brand">VYBE</div><button class="nav" data-page="profile">◉</button></header><main id="main" class="main"></main><aside class="right"><div id="me" class="row" style="padding:12px 0"></div><div class="panel"><b>Welcome to VYBE</b><p class="muted small">Find people, share moments and build your community.</p></div><p class="muted small">VYBE · Early access preview</p></aside></div><nav class="bottom"><button data-page="home" class="active">⌂</button><button data-page="explore">⌕</button><button data-page="messages">✉</button><button data-page="notifications">♧</button><button data-page="profile">◉</button></nav></div><div id="toast" class="toast hidden"></div>
-<script>
-const SUPABASE_URL='https://hulvsuwfvxpbrcvhdrep.supabase.co',SUPABASE_KEY='sb_publishable_Ki7y4n-AL4JB8W4Dwvdo2A_3m74KwFC';let db=null,user=null,me=null,profiles=[],current='home',signup=false,authBusy=false;
-const $=x=>document.getElementById(x),say=m=>{ $('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3200)},safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function av(p,big=false){return `<div class="avatar ${big?'big':''}">${p?.avatar_url?`<img src="${safe(p.avatar_url)}">`:safe((p?.display_name||p?.username||'V').slice(0,1).toUpperCase())}</div>`}function prof(id){return profiles.find(x=>x.id===id)||{username:'member',display_name:'VYBE member'}}async function loadProfiles(ids){let q=db.from('profiles').select('*');if(ids?.length)q=q.in('id',ids);let r=await q.limit(100);if(!r.error)profiles=r.data||[]}function setPage(p){current=p;document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()};document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>setPage(x.dataset.page));
-function authMessage(message,isError=true){const box=$('authMessage');box.textContent=message||'';box.style.color=isError?'#ffb7b7':'#9fe3bd'}
-function updateAuthMode(){ $('authTitle').textContent=signup?'Create your account':'Welcome back';$('authDesc').textContent=signup?'Join the VYBE community.':'Sign in to continue.';$('newusername').classList.toggle('hidden',!signup);$('newusername').required=signup;$('authButton').textContent=signup?'Create account':'Sign in';$('switchLine').innerHTML=signup?'Already a member? <a id="switch" href="#" style="color:#65aaff">Sign in</a>':'New to VYBE? <a id="switch" href="#" style="color:#65aaff">Create an account</a>'; $('switch').onclick=toggleAuthMode;authMessage('')}
-function toggleAuthMode(e){if(e)e.preventDefault();signup=!signup;updateAuthMode()}
-$('switch').onclick=toggleAuthMode;
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();if(authBusy)return;const email=$('email').value.trim(),password=$('password').value;if(!db){authMessage('VYBE could not load its connection library. Refresh the page and try again.');return}if(!email||!password){authMessage('Enter your email address and password.');return}authBusy=true;$('authButton').disabled=true;$('authButton').textContent=signup?'Creating account…':'Signing in…';authMessage('Connecting securely…',false);try{let result;if(signup){const username=$('newusername').value.trim().toLowerCase();if(username.length<3)throw new Error('Choose a username with at least 3 characters.');result=await db.auth.signUp({email,password,options:{data:{username}}})}else{result=await db.auth.signInWithPassword({email,password})}if(result.error)throw result.error;if(signup&&!result.data.session){authMessage('Account created. Check your email for the confirmation link, then sign in.',false);return}if(!result.data.user)throw new Error('Authentication returned no user. Please try again.');await start(result.data.user);authMessage('')}catch(error){console.error('VYBE authentication error:',error);authMessage(error?.message||'Something went wrong. Please try again.')}finally{authBusy=false;$('authButton').disabled=false;$('authButton').textContent=signup?'Create account':'Sign in'}});
-if(window.supabase&&typeof window.supabase.createClient==='function'){try{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(error){authMessage('VYBE connection setup failed: '+error.message)}}else{authMessage('Loading VYBE connection…',false);let attempts=0;const waitForSupabase=setInterval(()=>{attempts++;if(window.supabase&&typeof window.supabase.createClient==='function'){clearInterval(waitForSupabase);try{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);authMessage('')}catch(error){authMessage('VYBE connection setup failed: '+error.message)}}else if(attempts>=30){clearInterval(waitForSupabase);authMessage('Could not load the Supabase library. Check your internet connection and reload.')}},200)}
-async function start(u){user=u;let r=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();me=r.data;if(!me){let name=(u.email||'member').split('@')[0].replace(/[^a-z0-9_]/gi,'').toLowerCase();await db.from('profiles').insert({id:u.id,username:name||'member',display_name:name||'New member'});me=(await db.from('profiles').select('*').eq('id',u.id).single()).data} $('auth').classList.add('hidden');$('app').classList.remove('hidden');await loadProfiles();$('me').innerHTML=av(me)+`<div><b>${safe(me.display_name)}</b><div class="muted small">@${safe(me.username)}</div></div>`;setPage('home')}
-async function upload(bucket,file){if(!file) return null;if(file.size>50*1024*1024)throw Error('File must be under 50 MB');if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))throw Error('Choose an image or video');let ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,''),path=`${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;let r=await db.storage.from(bucket).upload(path,file,{contentType:file.type});if(r.error)throw r.error;return db.storage.from(bucket).getPublicUrl(path).data.publicUrl}
-function media(url){return /\.(mp4|webm|mov)(\?|$)/i.test(url)?`<video class="media" controls src="${safe(url)}"></video>`:`<img class="media" src="${safe(url)}">`}
-async function render(){let root=$('main');if(current==='home'){root.innerHTML=`<div class="stories">${['Your story','Discover','Community','Friends'].map((x,i)=>`<div class="story"><div class="ring">${av(i?{display_name:x}:me)}</div><div class="small">${x}</div></div>`).join('')}</div><section class="panel"><div class="row" style="align-items:flex-start">${av(me)}<div class="grow"><textarea id="postText" class="field" placeholder="What's happening?" maxlength="2000"></textarea><div class="row" style="justify-content:space-between"><label class="btn secondary">＋ Photo / video<input id="postFile" type="file" accept="image/*,video/*" hidden></label><button class="btn" id="publish">Share post</button></div><div class="muted small" id="fileLabel"></div></div></div></section><div id="feed" class="muted">Loading feed…</div>`;$('postFile').onchange=()=>$('fileLabel').textContent=$('postFile').files[0]?.name||'';$('publish').onclick=publish;let r=await db.from('posts').select('*').order('created_at',{ascending:false}).limit(40),posts=r.data||[];if(r.error)say(r.error.message);await loadProfiles([...new Set(posts.map(p=>p.user_id))]);let ids=posts.map(p=>p.id),likes={},mine=new Set(),comments={};if(ids.length){let [l,c]=await Promise.all([db.from('likes').select('post_id,user_id').in('post_id',ids),db.from('comments').select('*').in('post_id',ids).order('created_at')]);(l.data||[]).forEach(x=>{likes[x.post_id]=(likes[x.post_id]||0)+1;if(x.user_id===user.id)mine.add(x.post_id)});(c.data||[]).forEach(x=>(comments[x.post_id]??=[]).push(x))}$('feed').innerHTML=posts.length?posts.map(p=>{let a=prof(p.user_id),cs=comments[p.id]||[];return `<article class="panel"><div class="posthead">${av(a)}<div class="grow"><b>${safe(a.display_name)}</b><div class="muted small">@${safe(a.username)} · ${new Date(p.created_at).toLocaleString()}</div></div>${p.user_id===user.id?`<button class="action" data-del="${p.id}">•••</button>`:''}</div>${p.content?`<div class="postbody">${safe(p.content)}</div>`:''}${p.media_url?media(p.media_url):''}<div class="actions"><button class="action ${mine.has(p.id)?'liked':''}" data-like="${p.id}">♥ ${likes[p.id]||0}</button><span class="muted small">${cs.length} comments</span></div>${cs.slice(-2).map(c=>`<div class="comment"><b>@${safe(prof(c.user_id).username)}</b> ${safe(c.content)}</div>`).join('')}<div class="commentform"><input class="field" id="c${p.id}" placeholder="Write a comment…" maxlength="500"><button class="btn secondary" data-comment="${p.id}">Send</button></div></article>`}).join(''):'<section class="panel muted" style="text-align:center;padding:35px">No posts yet. Share the first moment.</section>';document.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>like(b.dataset.like));document.querySelectorAll('[data-comment]').forEach(b=>b.onclick=()=>comment(b.dataset.comment));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delPost(b.dataset.del));
-}else if(current==='profile'){let [p,pr]=await Promise.all([db.from('posts').select('*').eq('user_id',user.id).order('created_at',{ascending:false}),db.from('profiles').select('*').eq('id',user.id).single()]);me=pr.data||me;let arr=p.data||[];root.innerHTML=`<section class="panel profilehead">${av(me,true)}<div class="grow"><h2 style="margin:0">${safe(me.display_name)}</h2><div class="muted">@${safe(me.username)}</div><div class="stats"><span><b>${arr.length}</b> posts</span><span><b>—</b> followers</span><span><b>—</b> following</span></div>${safe(me.bio||'')}</div></section><section class="panel"><h3>Edit profile</h3><label class="small muted">Profile picture</label><input id="avatarFile" class="field" type="file" accept="image/*"><input id="display" class="field" placeholder="Display name" value="${safe(me.display_name)}"><input id="username" class="field" placeholder="Username" value="${safe(me.username)}"><textarea id="bio" class="field" placeholder="Bio" maxlength="160">${safe(me.bio||'')}</textarea><button class="btn" id="save">Save profile</button><button class="btn secondary" id="avatarUpload">Upload photo</button></section><h3>Your posts</h3><div class="grid">${arr.map(x=>`<div class="tile">${x.media_url?media(x.media_url):`<span class="small" style="padding:7px">${safe(x.content)}</span>`}</div>`).join('')}</div>`;$('save').onclick=saveProfile;$('avatarUpload').onclick=avatarUpload;
-}else if(current==='explore'){root.innerHTML=`<section class="panel"><h2>Explore people</h2><p class="muted small">Search profiles by username or display name.</p><div class="row"><input id="term" class="field" placeholder="Search people…"><button class="btn" id="search">Search</button></div><div id="results"></div></section>`;$('search').onclick=search;$('term').onkeydown=e=>{if(e.key==='Enter')search()}}
-else root.innerHTML=`<section class="panel" style="text-align:center;padding:45px 15px"><div style="font-size:32px">${current==='messages'?'✉':'♧'}</div><h2>${current==='messages'?'Messages':'Notifications'}</h2><p class="muted">This feature is planned for a later VYBE update.</p><button class="btn secondary" onclick="setPage('home')">Back home</button></section>`}
-async function publish(){let content=$('postText').value.trim(),file=$('postFile').files[0];if(!content&&!file)return say('Write something or choose a photo/video.');let b=$('publish');b.disabled=true;try{let url=file?await upload('post-media',file):null,r=await db.from('posts').insert({user_id:user.id,content,media_url:url});if(r.error)throw r.error;say('Post shared.');render()}catch(e){say(e.message+' — check Storage setup in README.')}finally{b.disabled=false}}
-async function like(id){let q=await db.from('likes').select('post_id').eq('post_id',id).eq('user_id',user.id).maybeSingle();let r=q.data?await db.from('likes').delete().eq('post_id',id).eq('user_id',user.id):await db.from('likes').insert({post_id:id,user_id:user.id});if(r.error)say(r.error.message);else render()}
-async function comment(id){let content=$('c'+id).value.trim();if(!content)return;let r=await db.from('comments').insert({post_id:id,user_id:user.id,content});if(r.error)say(r.error.message);else render()}
-async function delPost(id){if(!confirm('Delete this post?'))return;let r=await db.from('posts').delete().eq('id',id);if(r.error)say(r.error.message);else render()}
-async function saveProfile(){let username=$('username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');if(username.length<3)return say('Username needs at least 3 characters.');let r=await db.from('profiles').update({username,display_name:$('display').value.trim(),bio:$('bio').value.trim()}).eq('id',user.id);if(r.error)return say(r.error.message);me=(await db.from('profiles').select('*').eq('id',user.id).single()).data;say('Profile saved.');render()}
-async function avatarUpload(){let f=$('avatarFile').files[0];if(!f)return say('Choose a photo first.');try{let url=await upload('avatars',f),r=await db.from('profiles').update({avatar_url:url}).eq('id',user.id);if(r.error)throw r.error;me=(await db.from('profiles').select('*').eq('id',user.id).single()).data;say('Profile photo updated.');render()}catch(e){say(e.message+' — check Storage setup in README.')}}
-async function search(){let t=$('term').value.trim().replace(/[%,]/g,'');if(!t)return;let r=await db.from('profiles').select('*').or(`username.ilike.%${t}%,display_name.ilike.%${t}%`).neq('id',user.id).limit(20);if(r.error)return say(r.error.message);let list=r.data||[];$('results').innerHTML=list.length?list.map(p=>`<div class="user">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div></div>`).join(''):'<p class="muted">No people found.</p>'}
-$('logout').onclick=async()=>{try{await db.auth.signOut()}catch(e){}location.reload()};
-(async()=>{try{for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,200));if(!db)return;const{data}=await db.auth.getSession();if(data&&data.session&&data.session.user)await start(data.session.user)}catch(e){console.error(e)}})();
-loadProfiles=async function(){let r=await db.from('profiles').select('*').limit(100);if(!r.error)profiles=r.data||[]};
-(()=>{const h=document.querySelector('.topmobile');if(!h)return;const p=h.querySelector('button'),b=document.createElement('button'),w=document.createElement('div');b.className='nav';b.textContent='↪';b.style.width='auto';b.onclick=()=>$('logout').click();p.style.width='auto';w.style.cssText='display:flex;gap:4px';p.replaceWith(w);w.append(p,b)})();let viewId=null;
-const _render=render;
-render=async function(){
-if(current!=='user')return _render();
-const root=$('main');
-root.innerHTML='<p class="muted">Loading profile…</p>';
-const [pr,po]=await Promise.all([db.from('profiles').select('*').eq('id',viewId).maybeSingle(),db.from('posts').select('*').eq('user_id',viewId).order('created_at',{ascending:false})]);
-const p=pr.data;
-if(!p){root.innerHTML='<section class="panel muted">Profile not found.</section>';return}
-const arr=po.data||[];
-root.innerHTML=`<button class="btn secondary" id="backBtn">← Back</button><section class="panel profilehead" style="margin-top:12px">${av(p,true)}<div class="grow"><h2 style="margin:0">${safe(p.display_name)}</h2><div class="muted">@${safe(p.username)}</div><div class="stats"><span><b>${arr.length}</b> posts</span></div>${safe(p.bio||'')}</div></section><h3>Posts</h3><div class="grid">${arr.map(x=>`<div class="tile">${x.media_url?media(x.media_url):`<span class="small" style="padding:7px">${safe(x.content)}</span>`}</div>`).join('')}</div>`;
-$('backBtn').onclick=()=>setPage('explore');
-};
-function openUser(id){if(id===user.id)return setPage('profile');viewId=id;setPage('user')}
-search=async function(){let t=$('term').value.trim().replace(/[%,]/g,'');if(!t)return;let r=await db.from('profiles').select('*').or(`username.ilike.%${t}%,display_name.ilike.%${t}%`).neq('id',user.id).limit(20);if(r.error)return say(r.error.message);let list=r.data||[];$('results').innerHTML=list.length?list.map(p=>`<div class="user" data-uid="${p.id}" style="cursor:pointer">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div></div>`).join(''):'<p class="muted">No people found.</p>';document.querySelectorAll('[data-uid]').forEach(x=>x.onclick=()=>openUser(x.dataset.uid))};const _render2=render;
-async function followCounts(id){const [a,b]=await Promise.all([db.from('follows').select('*',{count:'exact',head:true}).eq('following_id',id),db.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id)]);return{followers:a.count||0,following:b.count||0}}
-async function decorateFollow(){
-const stats=$('main').querySelector('.stats');if(!stats)return;
-const id=current==='user'?viewId:user.id;
-const c=await followCounts(id);
-stats.innerHTML=stats.querySelector('span').outerHTML+`<span><b>${c.followers}</b> followers</span><span><b>${c.following}</b> following</span>`;
-if(current!=='user')return;
-const q=await db.from('follows').select('follower_id').eq('follower_id',user.id).eq('following_id',id).maybeSingle();
-let isF=!!q.data;
-const btn=document.createElement('button');btn.className='btn';btn.style.marginTop='8px';
-btn.textContent=isF?'Following ✓':'Follow';
-if(isF)btn.classList.add('secondary');
-btn.onclick=async()=>{btn.disabled=true;const r=isF?await db.from('follows').delete().eq('follower_id',user.id).eq('following_id',id):await db.from('follows').insert({follower_id:user.id,following_id:id});btn.disabled=false;if(r.error)return say(r.error.message);render()};
-stats.insertAdjacentElement('afterend',btn)}
-render=async function(){await _render2();if(current==='user'||current==='profile'){try{await decorateFollow()}catch(e){console.error(e)}}};const _render3=render;
-let feedMode='following',feedFilter=null,fromPatched=false;
-function patchFrom(){if(fromPatched||!db)return;fromPatched=true;const _from=db.from.bind(db);db.from=t=>{const q=_from(t);if(t==='posts'&&feedFilter){const _sel=q.select.bind(q);q.select=(...a)=>_sel(...a).in('user_id',feedFilter)}return q}}
-function addFeedToggle(){const feed=$('feed');if(!feed||$('feedToggle'))return;const d=document.createElement('div');d.id='feedToggle';d.className='row';d.style.marginBottom='12px';d.innerHTML=`<button class="btn ${feedMode==='following'?'':'secondary'}" data-m="following">Following</button><button class="btn ${feedMode==='everyone'?'':'secondary'}" data-m="everyone">Everyone</button>`;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{feedMode=b.dataset.m;render()});feed.insertAdjacentElement('beforebegin',d)}
-render=async function(){patchFrom();if(current==='home'&&feedMode==='following'){const f=await db.from('follows').select('following_id').eq('follower_id',user.id);feedFilter=[user.id,...(f.data||[]).map(x=>x.following_id)]}else feedFilter=null;try{await _render3()}finally{feedFilter=null}if(current==='home')addFeedToggle()};{const st=document.createElement('style');st.textContent='#avatarUpload{display:none!important}.stats span,.posthead .grow,.posthead .avatar,.comment b{cursor:pointer}';document.head.appendChild(st)}
-saveProfile=async function(){const btn=$('save');let username=$('username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');if(username.length<3)return say('Username needs at least 3 characters.');btn.disabled=true;try{const patch={username,display_name:$('display').value.trim(),bio:$('bio').value.trim()};const f=$('avatarFile').files[0];if(f)patch.avatar_url=await upload('avatars',f);const r=await db.from('profiles').update(patch).eq('id',user.id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Could not save your profile.');me=(await db.from('profiles').select('*').eq('id',user.id).single()).data;say('Profile saved.');render()}catch(e){say(e.message)}finally{btn.disabled=false}};
-async function showPeople(kind,id){const col=kind==='followers'?'following_id':'follower_id',other=kind==='followers'?'follower_id':'following_id';const r=await db.from('follows').select(other).eq(col,id);const ids=(r.data||[]).map(x=>x[other]);let list=[];if(ids.length){const p=await db.from('profiles').select('*').in('id',ids);list=p.data||[]}$('main').innerHTML=`<button class="btn secondary" id="backBtn2">← Back</button><h3 style="margin-top:14px">${kind==='followers'?'Followers':'Following'}</h3>`+(list.length?list.map(p=>`<div class="user" data-uid="${p.id}" style="cursor:pointer">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div></div>`).join(''):'<p class="muted">Nobody yet.</p>');$('backBtn2').onclick=()=>render();document.querySelectorAll('[data-uid]').forEach(x=>x.onclick=()=>openUser(x.dataset.uid))}
-document.addEventListener('click',e=>{if(!user)return;const s=e.target.closest('.stats span');if(s){const id=current==='user'?viewId:user.id,t=s.textContent;if(/followers/.test(t))showPeople('followers',id);else if(/following/.test(t))showPeople('following',id);return}const h=e.target.closest('.posthead');if(h){if(e.target.closest('[data-del]'))return;const t=h.querySelector('.muted.small'),u=t&&(t.textContent.match(/@([^\s·]+)/)||[])[1],p=profiles.find(x=>x.username===u);if(p)openUser(p.id);return}const c=e.target.closest('.comment b');if(c){const p=profiles.find(x=>x.username===c.textContent.replace('@',''));if(p)openUser(p.id)}});{const st=document.createElement('style');st.textContent='.nav[data-page="notifications"] .muted{display:none}';document.head.appendChild(st)}
-const _renderNotif=render;
-async function updateBadge(){try{if(!user)return;const r=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('read',false);const n=r.count||0;document.querySelectorAll('[data-page="notifications"]').forEach(b=>{let s=b.querySelector('.vybeBadge');if(!s){s=document.createElement('span');s.className='vybeBadge';s.style.cssText='background:#ff4d6d;color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:6px';b.appendChild(s)}s.textContent=n>99?'99+':n;s.style.display=n>0?'inline-block':'none'})}catch(e){console.error(e)}}
-render=async function(){
-if(current!=='notifications'){await _renderNotif();updateBadge();return}
-const root=$('main');root.innerHTML='<p class="muted">Loading…</p>';
-const r=await db.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
-if(r.error){root.innerHTML='<section class="panel muted">'+safe(r.error.message)+'</section>';return}
-const list=r.data||[];
-const ids=[...new Set(list.map(n=>n.actor_id))];
-let map={};if(ids.length){const p=await db.from('profiles').select('*').in('id',ids);(p.data||[]).forEach(x=>map[x.id]=x)}
-const txt={like:'liked your post',comment:'commented on your post',follow:'started following you'};
-root.innerHTML='<h2>Notifications</h2>'+(list.length?list.map(n=>{const a=map[n.actor_id]||{username:'member',display_name:'VYBE member'};return `<div class="user" data-nid="${n.id}" data-actor="${n.actor_id}" data-type="${n.type}" style="cursor:pointer;${n.read?'':'background:#172744;border-radius:12px;padding:12px'}">${av(a)}<div class="grow"><b>@${safe(a.username)}</b> ${txt[n.type]||'did something'}<div class="muted small">${new Date(n.created_at).toLocaleString()}</div></div></div>`}).join(''):'<section class="panel muted" style="text-align:center;padding:35px">No notifications yet.</section>');
-root.querySelectorAll('[data-nid]').forEach(x=>x.onclick=()=>{if(x.dataset.type==='follow')openUser(x.dataset.actor);else setPage('home')});
-await db.from('notifications').update({read:true}).eq('user_id',user.id).eq('read',false);
-updateBadge()};
-setInterval(()=>{if(user)updateBadge()},30000);like=async function(id){const b=document.querySelector('[data-like="'+id+'"]');if(!b||b.dataset.busy)return;b.dataset.busy='1';const was=b.classList.contains('liked'),n=parseInt(b.textContent.replace(/\D/g,''))||0;b.classList.toggle('liked',!was);b.textContent='♥ '+Math.max(0,n+(was?-1:1));const r=was?await db.from('likes').delete().eq('post_id',id).eq('user_id',user.id):await db.from('likes').insert({post_id:id,user_id:user.id});delete b.dataset.busy;if(r.error){b.classList.toggle('liked',was);b.textContent='♥ '+n;say(r.error.message)}};
-comment=async function(id){const inp=$('c'+id),content=inp.value.trim();if(!content)return;inp.value='';const r=await db.from('comments').insert({post_id:id,user_id:user.id,content});if(r.error){inp.value=content;return say(r.error.message)}const form=inp.closest('.commentform'),d=document.createElement('div');d.className='comment';d.innerHTML='<b>@'+safe(me.username)+'</b> '+safe(content);form.insertAdjacentElement('beforebegin',d);const c=form.closest('article').querySelector('.actions .muted');if(c)c.textContent=((parseInt(c.textContent)||0)+1)+' comments'};if(db){const _su=db.auth.signUp.bind(db.auth);db.auth.signUp=a=>{a.options=Object.assign({},a.options,{emailRedirectTo:'https://ifeanyi-favour.github.io/vybe/'});return _su(a)}}{const st=document.createElement('style');st.textContent='.nav[data-page="messages"] .muted{display:none}.bubble{max-width:78%;padding:9px 13px;border-radius:16px;margin:4px 0;overflow-wrap:anywhere;white-space:pre-wrap}.bubble.me{margin-left:auto;background:#245fe0}.bubble.them{background:#1b2a46}';document.head.appendChild(st)}
-let chatWith=null,chatTimer=null;
-const _renderMsg=render;
-function stopChat(){if(chatTimer){clearInterval(chatTimer);chatTimer=null}}
-async function msgBadge(){try{if(!user)return;const r=await db.from('messages').select('id',{count:'exact',head:true}).eq('recipient_id',user.id).eq('read',false);const n=r.count||0;document.querySelectorAll('[data-page="messages"]').forEach(b=>{let s=b.querySelector('.msgBadge');if(!s){s=document.createElement('span');s.className='msgBadge';s.style.cssText='background:#ff4d6d;color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:6px';b.appendChild(s)}s.textContent=n>99?'99+':n;s.style.display=n>0?'inline-block':'none'})}catch(e){console.error(e)}}
-function openChat(id){chatWith=id;setPage('chat')}
-async function loadChat(){const box=$('chatBox');if(!box)return;const c=chatWith,u=user.id;const r=await db.from('messages').select('*').or(`and(sender_id.eq.${u},recipient_id.eq.${c}),and(sender_id.eq.${c},recipient_id.eq.${u})`).order('created_at',{ascending:true}).limit(200);if(r.error){box.innerHTML='<p class="muted">'+safe(r.error.message)+'</p>';return}const near=box.scrollHeight-box.scrollTop-box.clientHeight<80,list=r.data||[];box.innerHTML=list.length?list.map(m=>`<div class="bubble ${m.sender_id===u?'me':'them'}">${safe(m.content)}</div>`).join(''):'<p class="muted" style="text-align:center">Say hello 👋</p>';if(near||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init='1'}if(list.some(m=>m.recipient_id===u&&!m.read)){await db.from('messages').update({read:true}).eq('recipient_id',u).eq('sender_id',c).eq('read',false);msgBadge()}}
-render=async function(){
-stopChat();
-const root=$('main');
-if(current==='chat'){
-const p=profiles.find(x=>x.id===chatWith)||(await db.from('profiles').select('*').eq('id',chatWith).maybeSingle()).data||{username:'member',display_name:'VYBE member'};
-root.innerHTML=`<button class="btn secondary" id="chatBack">← Back</button><div class="row" style="margin:12px 0">${av(p)}<div><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div></div><div id="chatBox" class="panel" style="height:52vh;overflow-y:auto;margin-bottom:10px"></div><div class="commentform"><input class="field" id="chatInput" placeholder="Write a message…" maxlength="2000"><button class="btn" id="chatSend">Send</button></div>`;
-const send=async()=>{const i=$('chatInput'),t=i.value.trim();if(!t)return;i.value='';const r=await db.from('messages').insert({sender_id:user.id,recipient_id:chatWith,content:t});if(r.error){i.value=t;return say(r.error.message)}loadChat()};
-$('chatSend').onclick=send;$('chatInput').onkeydown=e=>{if(e.key==='Enter')send()};$('chatBack').onclick=()=>setPage('messages');
-await loadChat();chatTimer=setInterval(loadChat,5000);msgBadge();return}
-if(current==='messages'){
-root.innerHTML='<h2>Messages</h2><p class="muted">Loading…</p>';
-const r=await db.from('messages').select('*').order('created_at',{ascending:false}).limit(300);
-if(r.error){root.innerHTML='<section class="panel muted">'+safe(r.error.message)+'</section>';return}
-const convo={};(r.data||[]).forEach(m=>{const o=m.sender_id===user.id?m.recipient_id:m.sender_id;const c=convo[o]||(convo[o]={last:m,unread:0});if(m.recipient_id===user.id&&!m.read)c.unread++});
-const ids=Object.keys(convo);let map={};
-if(ids.length){const p=await db.from('profiles').select('*').in('id',ids);(p.data||[]).forEach(x=>map[x.id]=x)}
-root.innerHTML='<h2>Messages</h2>'+(ids.length?ids.map(id=>{const a=map[id]||{username:'member',display_name:'VYBE member'},c=convo[id];return `<div class="user" data-open="${id}" style="cursor:pointer">${av(a)}<div class="grow"><b>${safe(a.display_name)}</b> <span class="muted small">@${safe(a.username)}</span><div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.last.sender_id===user.id?'You: ':''}${safe(c.last.content)}</div></div>${c.unread?`<span style="background:#ff4d6d;color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:2px 7px">${c.unread}</span>`:''}</div>`}).join(''):'<section class="panel muted" style="text-align:center;padding:35px">No messages yet. Open a profile and tap Message.</section>');
-root.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openChat(x.dataset.open));
-msgBadge();return}
-await _renderMsg();
-if(current==='user'&&viewId&&viewId!==user.id){const g=document.querySelector('.profilehead .grow');if(g&&!$('msgBtn')){const b=document.createElement('button');b.id='msgBtn';b.className='btn secondary';b.style.cssText='margin:8px 0 0 8px';b.textContent='✉ Message';b.onclick=()=>openChat(viewId);const f=g.querySelector('.stats + button');if(f)f.insertAdjacentElement('afterend',b);else g.appendChild(b)}}
-msgBadge()};
-setInterval(()=>{if(user)msgBadge()},30000);let roles=null;
-async function loadRoles(){if(roles)return roles;const[a,b]=await Promise.all([db.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle(),db.from('banned_users').select('user_id').eq('user_id',user.id).maybeSingle()]);return roles={admin:!!a.data,banned:!!b.data}}
-new MutationObserver(()=>{const t=$('toast');if(/row-level security/i.test(t.textContent))t.textContent=roles&&roles.banned?'Your account is restricted: you can read but not post.':'That action is not allowed right now.'}).observe($('toast'),{childList:true,characterData:true,subtree:true});
-async function report(type,id,uid){const reason=(prompt('Why are you reporting this? (short reason)')||'').trim();if(!reason)return;const r=await db.from('reports').insert({reporter_id:user.id,target_type:type,target_id:String(id),reported_user:uid||null,reason:reason.slice(0,500)});say(r.error?r.error.message:'Report sent. Thank you.')}
-async function renderAdmin(){
-const root=$('main');stopChat();
-const R=await loadRoles();
-if(!R.admin){root.innerHTML='<section class="panel muted">Admins only.</section>';return}
-root.innerHTML='<h2>Admin</h2><p class="muted">Loading…</p>';
-const[rp,bn,pc,pp,cc]=await Promise.all([db.from('reports').select('*').eq('status','open').order('created_at',{ascending:false}).limit(50),db.from('banned_users').select('*').order('created_at',{ascending:false}),db.from('profiles').select('id',{count:'exact',head:true}),db.from('posts').select('id',{count:'exact',head:true}),db.from('comments').select('id',{count:'exact',head:true})]);
-if(rp.error){root.innerHTML='<section class="panel muted">'+safe(rp.error.message)+'</section>';return}
-const reps=rp.data||[],bans=bn.data||[];
-const uids=[...new Set([...reps.map(r=>r.reporter_id),...reps.map(r=>r.reported_user),...bans.map(b=>b.user_id)].filter(Boolean))];
-const pids=reps.filter(r=>r.target_type==='post').map(r=>r.target_id),cids=reps.filter(r=>r.target_type==='comment').map(r=>r.target_id);
-const[pr,po,co]=await Promise.all([uids.length?db.from('profiles').select('*').in('id',uids):{data:[]},pids.length?db.from('posts').select('*').in('id',pids):{data:[]},cids.length?db.from('comments').select('*').in('id',cids):{data:[]}]);
-const U={},P={},C={};(pr.data||[]).forEach(x=>U[x.id]=x);(po.data||[]).forEach(x=>P[String(x.id)]=x);(co.data||[]).forEach(x=>C[String(x.id)]=x);
-const nm=id=>id?'@'+safe((U[id]||{username:'unknown'}).username):'someone';
-root.innerHTML=`<h2>Admin</h2><p class="muted small">${pc.count||0} members · ${pp.count||0} posts · ${cc.count||0} comments</p><h3>Open reports (${reps.length})</h3>`+(reps.length?reps.map(r=>{const tp=r.target_type,item=tp==='post'?P[r.target_id]:tp==='comment'?C[r.target_id]:null;const gone='<span class="muted">(already deleted)</span>';const body=tp==='post'?(item?safe(item.content||'')+(item.media_url?'<div style="max-width:160px">'+media(item.media_url)+'</div>':''):gone):tp==='comment'?(item?safe(item.content):gone):'<span class="muted">Profile report</span>';return `<div class="panel"><div class="muted small">${new Date(r.created_at).toLocaleString()} · ${tp}</div><div style="margin:6px 0"><b>${nm(r.reporter_id)}</b> reported <b>${nm(r.reported_user)}</b></div><div><b>Reason:</b> ${safe(r.reason)}</div><div class="postbody" style="margin:8px 0">${body}</div><div class="row" style="flex-wrap:wrap">${(tp==='post'||tp==='comment')&&item?`<button class="btn secondary" data-a="del" data-r="${r.id}">Delete ${tp}</button>`:''}${r.reported_user?`<button class="btn secondary" data-a="ban" data-r="${r.id}">Ban user</button>`:''}<button class="btn secondary" data-a="dismiss" data-r="${r.id}">Dismiss</button></div></div>`}).join(''):'<section class="panel muted">No open reports.</section>')+`<h3>Banned accounts (${bans.length})</h3>`+(bans.length?bans.map(b=>`<div class="user">${av(U[b.user_id])}<div class="grow"><b>${nm(b.user_id)}</b><div class="muted small">${safe(b.reason||'')}</div></div><button class="btn secondary" data-unban="${b.user_id}">Unban</button></div>`).join(''):'<p class="muted">Nobody is banned.</p>');
-const byId={};reps.forEach(r=>byId[r.id]=r);
-root.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const r=byId[b.dataset.r],a=b.dataset.a;let e=null;
-if(a==='del'){if(!confirm('Delete this '+r.target_type+'?'))return;b.disabled=true;e=(await db.from(r.target_type==='post'?'posts':'comments').delete().eq('id',r.target_id)).error}
-else if(a==='ban'){if(!confirm('Ban @'+((U[r.reported_user]||{}).username||'this user')+'?'))return;b.disabled=true;e=(await db.from('banned_users').insert({user_id:r.reported_user,reason:('Report: '+r.reason).slice(0,200)})).error;if(e&&e.code==='23505')e=null}
-else b.disabled=true;
-if(!e)e=(await db.from('reports').update({status:'closed'}).eq('id',r.id)).error;
-if(e){b.disabled=false;return say(e.message)}
-say('Done.');renderAdmin()});
-root.querySelectorAll('[data-unban]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await db.from('banned_users').delete().eq('user_id',b.dataset.unban);if(r.error){b.disabled=false;return say(r.error.message)}say('Unbanned.');renderAdmin()})}
-const _renderMod=render;
-render=async function(){
-if(current==='admin'){await renderAdmin();return}
-await _renderMod();
-let R={admin:false,banned:false};try{R=await loadRoles()}catch(e){console.error(e)}
-const root=$('main');
-if(R.admin&&!$('adminNav')){const sb=document.querySelector('.sidebar'),lo=$('logout'),a=document.createElement('button');a.className='nav';a.id='adminNav';a.textContent='⚙  Admin';a.onclick=()=>setPage('admin');if(sb&&lo)sb.insertBefore(a,lo);const pb=document.querySelector('.topmobile [data-page="profile"]'),w=pb&&pb.parentElement;if(w){const m=document.createElement('button');m.className='nav';m.id='adminNavM';m.textContent='⚙';m.style.width='auto';m.onclick=()=>setPage('admin');w.prepend(m)}}
-if(R.banned){const d=document.createElement('div');d.className='panel';d.style.cssText='border-color:#ff4d6d;color:#ffb7b7';d.textContent='Your account is restricted. You can read VYBE but not post, comment, like, follow or message.';root.prepend(d)}
-if(current==='home'){document.querySelectorAll('article.panel').forEach(a=>{const like=a.querySelector('[data-like]'),acts=a.querySelector('.actions');if(!like||!acts||a.querySelector('.rptBtn'))return;const t=a.querySelector('.posthead .muted.small'),u=t&&(t.textContent.match(/@([^\s·]+)/)||[])[1],p=profiles.find(x=>x.username===u);if(p&&p.id===user.id)return;const b=document.createElement('button');b.className='action rptBtn';b.style.marginLeft='auto';b.textContent='⚑ Report';b.onclick=()=>report('post',like.dataset.like,p&&p.id);acts.appendChild(b)})}
-if(current==='user'&&viewId&&viewId!==user.id){const g=document.querySelector('.profilehead .grow');if(g&&!$('rptUser')){const bl=await db.from('blocks').select('blocked_id').eq('blocker_id',user.id).eq('blocked_id',viewId).maybeSingle();if($('rptUser'))return;let blocked=!!bl.data;const row=document.createElement('div');row.style.cssText='margin-top:8px;display:flex;gap:8px;flex-wrap:wrap';row.innerHTML='<button class="btn secondary" id="rptUser">⚑ Report</button><button class="btn secondary" id="blkUser"></button>';g.appendChild(row);const bb=$('blkUser');bb.textContent=blocked?'Unblock':'Block';$('rptUser').onclick=()=>report('user',viewId,viewId);bb.onclick=async()=>{bb.disabled=true;const r=blocked?await db.from('blocks').delete().eq('blocker_id',user.id).eq('blocked_id',viewId):await db.from('blocks').insert({blocker_id:user.id,blocked_id:viewId});bb.disabled=false;if(r.error)return say(r.error.message);blocked=!blocked;bb.textContent=blocked?'Unblock':'Block';say(blocked?'Blocked. They can no longer message you.':'Unblocked.')};
-if(R.admin){const q=await db.from('banned_users').select('user_id').eq('user_id',viewId).maybeSingle();let banned=!!q.data;const x=document.createElement('button');x.className='btn secondary';x.textContent=banned?'Unban user':'Ban user';x.onclick=async()=>{if(!banned&&!confirm('Ban this user?'))return;x.disabled=true;const r=banned?await db.from('banned_users').delete().eq('user_id',viewId):await db.from('banned_users').insert({user_id:viewId,reason:'Banned by admin'});x.disabled=false;if(r.error)return say(r.error.message);banned=!banned;x.textContent=banned?'Unban user':'Ban user';say(banned?'User banned.':'User unbanned.')};row.appendChild(x)}}}
-};{const st=document.createElement('style');st.textContent=`.ic{width:22px;height:22px;vertical-align:-5px;margin-right:12px;flex:none}.bottom .ic,.topmobile .ic{margin-right:0;width:25px;height:25px}.stories{display:none}.topmobile{background:#080d1b!important}label.btn{white-space:nowrap}.panel{box-shadow:0 10px 34px #0007}.btn{transition:transform .12s,filter .12s}.btn:active{transform:scale(.97)}.btn:hover{filter:brightness(1.12)}.nav{transition:background .15s}input[type=file].field::file-selector-button{border:0;border-radius:9px;padding:8px 14px;margin-right:12px;background:linear-gradient(100deg,#367cff,#245fe0);color:#fff;font-weight:700;cursor:pointer}`;document.head.appendChild(st)}
-const IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',explore:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',messages:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.2A8 8 0 1 1 21 12z"/>',notifications:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',logout:'<path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>'};
-const icon=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-function applyIcons(){document.querySelectorAll('.nav,.bottom button,.topmobile button').forEach(b=>{if(b.dataset.ic)return;const tx=b.textContent.trim();const k=b.dataset.page||(b.id==='logout'||tx.startsWith('↪')?'logout':(b.id==='adminNav'||b.id==='adminNavM')?'admin':null);if(!k||!IC[k])return;const t=b.firstChild;if(t&&t.nodeType===3)t.textContent=t.textContent.replace(/^[^A-Za-z]+/,'');b.insertAdjacentHTML('afterbegin',icon(k));b.dataset.ic='1'})}
-const emblem=i=>`<svg viewBox="0 0 32 32" style="width:1.05em;height:1.05em;display:inline-block;vertical-align:-0.14em;margin-right:.35em"><defs><linearGradient id="vg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55baff"/><stop offset="1" stop-color="#245fe0"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#vg${i})"/><path d="M8 9l8 15 8-15" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="7.5" r="2.2" fill="#b8ecff"/></svg>`;
-function applyBrand(){document.querySelectorAll('.brand').forEach((b,i)=>{if(b.dataset.lg)return;b.dataset.lg='1';b.insertAdjacentHTML('afterbegin',emblem(i))})}
-{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(emblem('f').replace('style="width:1.05em;height:1.05em;display:inline-block;vertical-align:-0.14em;margin-right:.35em"','width="64" height="64"'));document.head.appendChild(l)}
-applyBrand();
-const _renderUI=render;
-render=async function(){await _renderUI();applyIcons();applyBrand()};
-like=async function(id){const b=document.querySelector('[data-like="'+id+'"]');if(!b||b.dataset.busy)return;b.dataset.busy='1';const was=b.classList.contains('liked'),n=parseInt(b.textContent.replace(/\D/g,''))||0;b.classList.toggle('liked',!was);b.textContent='♥ '+Math.max(0,n+(was?-1:1));const r=was?await db.from('likes').delete().eq('post_id',id).eq('user_id',user.id):await db.from('likes').insert({post_id:id,user_id:user.id});delete b.dataset.busy;if(r.error){b.classList.toggle('liked',was);b.textContent='♥ '+n;say(r.error.message)}};
-comment=async function(id){const inp=$('c'+id),content=inp.value.trim();if(!content)return;inp.value='';const r=await db.from('comments').insert({post_id:id,user_id:user.id,content});if(r.error){inp.value=content;return say(r.error.message)}const form=inp.closest('.commentform'),d=document.createElement('div');d.className='comment';d.innerHTML='<b>@'+safe(me.username)+'</b> '+safe(content);form.insertAdjacentElement('beforebegin',d);const c=form.closest('article').querySelector('.actions .muted');if(c)c.textContent=((parseInt(c.textContent)||0)+1)+' comments'};new MutationObserver(()=>{const t=$('toast');if(/duplicate key|profiles_username_unique/i.test(t.textContent))t.textContent='That username is already taken.'}).observe($('toast'),{childList:true,characterData:true,subtree:true});
-(function w(){if(!db)return setTimeout(w,200);const _su=db.auth.signUp.bind(db.auth);db.auth.signUp=async a=>{const u=((a.options&&a.options.data&&a.options.data.username)||'').toLowerCase();if(u){const q=await db.from('profiles').select('id').eq('username',u).limit(1);if(q.data&&q.data.length)return{data:{user:null,session:null},error:{message:'That username is already taken. Please choose another.'}}}a.options=Object.assign({},a.options,{emailRedirectTo:'https://ifeanyi-favour.github.io/vybe/'});return _su(a)}})();let postBack=null,postId=null;
-function openPost(id){if(current!=='post')postBack={page:current,viewId:viewId};postId=id;setPage('post')}
-const mkTile=x=>`<div class="tile" data-pid="${x.id}" style="cursor:pointer">${x.media_url?`<div style="pointer-events:none;width:100%;height:100%">${media(x.media_url)}</div>`:`<span class="small" style="padding:7px">${safe(x.content)}</span>`}</div>`;
-async function renderPost(){
-if(typeof stopChat==='function')stopChat();
-const root=$('main');root.innerHTML='<p class="muted">Loading…</p>';
-const back=()=>{const b=postBack||{page:'home'};if(b.page==='user'&&b.viewId)viewId=b.viewId;setPage(b.page==='post'?'home':b.page)};
-const pr=await db.from('posts').select('*').eq('id',postId).maybeSingle(),p=pr.data;
-if(!p){root.innerHTML='<button class="btn secondary" id="pBack">← Back</button><section class="panel muted" style="margin-top:12px">This post is no longer available.</section>';$('pBack').onclick=back;return}
-const[lk,cm]=await Promise.all([db.from('likes').select('user_id').eq('post_id',p.id),db.from('comments').select('*').eq('post_id',p.id).order('created_at')]);
-const likes=lk.data||[],comments=cm.data||[];
-const ids=[...new Set([p.user_id,...comments.map(c=>c.user_id)])];
-const pf=await db.from('profiles').select('*').in('id',ids),U={};
-(pf.data||[]).forEach(x=>{U[x.id]=x;if(!profiles.find(y=>y.id===x.id))profiles.push(x)});
-let R={admin:false};try{if(typeof loadRoles==='function')R=await loadRoles()}catch(e){}
-let liked=likes.some(l=>l.user_id===user.id),count=likes.length,ncom=comments.length;
-const a=U[p.user_id]||{username:'member',display_name:'VYBE member'},mine=p.user_id===user.id;
-const row=(c,cu)=>`<div class="pcm" data-cid="${c.id}" style="border-top:1px solid #1d2a42;padding:9px 0;display:flex;gap:10px;align-items:flex-start">${av(cu)}<div class="grow"><b data-u="${c.user_id}" style="cursor:pointer">@${safe(cu.username)}</b> <span class="muted small">${new Date(c.created_at).toLocaleString()}</span><div style="overflow-wrap:anywhere;white-space:pre-wrap">${safe(c.content)}</div></div>${(c.user_id===user.id||R.admin)?`<button class="action" data-cdel="${c.id}">Delete</button>`:`<button class="action" data-crep="${c.id}" data-cu="${c.user_id}">⚑</button>`}</div>`;
-root.innerHTML=`<button class="btn secondary" id="pBack">← Back</button><article class="panel" style="margin-top:12px"><div class="row" id="pHead" style="cursor:pointer">${av(a)}<div class="grow"><b>${safe(a.display_name)}</b><div class="muted small">@${safe(a.username)} · ${new Date(p.created_at).toLocaleString()}</div></div></div>${p.content?`<div class="postbody">${safe(p.content)}</div>`:''}${p.media_url?media(p.media_url):''}<div class="actions"><button class="action ${liked?'liked':''}" id="pLike">♥ ${count}</button><span class="muted small" id="pCount">${ncom} comments</span>${!mine?'<button class="action" id="pReport" style="margin-left:auto">⚑ Report</button>':''}${(mine||R.admin)?'<button class="action" id="pDel" style="margin-left:auto">Delete</button>':''}</div></article><div id="pComments">${comments.map(c=>row(c,U[c.user_id]||{username:'member',display_name:'VYBE member'})).join('')}</div><div class="commentform" style="margin-top:10px"><input class="field" id="pInput" placeholder="Write a comment…" maxlength="500"><button class="btn secondary" id="pSend">Send</button></div>`;
-$('pBack').onclick=back;
-$('pHead').onclick=()=>openUser(p.user_id);
-$('pLike').onclick=async()=>{const b=$('pLike');if(b.dataset.busy)return;b.dataset.busy='1';const was=liked;liked=!liked;count+=liked?1:-1;b.classList.toggle('liked',liked);b.textContent='♥ '+count;const r=was?await db.from('likes').delete().eq('post_id',p.id).eq('user_id',user.id):await db.from('likes').insert({post_id:p.id,user_id:user.id});delete b.dataset.busy;if(r.error){liked=was;count+=liked?1:-1;b.classList.toggle('liked',liked);b.textContent='♥ '+count;say(r.error.message)}};
-if($('pReport'))$('pReport').onclick=()=>{if(typeof report==='function')report('post',p.id,p.user_id)};
-if($('pDel'))$('pDel').onclick=async()=>{if(!confirm('Delete this post?'))return;const r=await db.from('posts').delete().eq('id',p.id);if(r.error)return say(r.error.message);say('Post deleted.');back()};
-const send=async()=>{const i=$('pInput'),t=i.value.trim();if(!t)return;i.value='';const r=await db.from('comments').insert({post_id:p.id,user_id:user.id,content:t}).select().single();if(r.error){i.value=t;return say(r.error.message)}$('pComments').insertAdjacentHTML('beforeend',row(r.data,me));ncom++;$('pCount').textContent=ncom+' comments'};
-$('pSend').onclick=send;$('pInput').onkeydown=e=>{if(e.key==='Enter')send()};
-$('pComments').onclick=async e=>{const d=e.target.closest('[data-cdel]'),rp=e.target.closest('[data-crep]'),u=e.target.closest('[data-u]');
-if(d){if(!confirm('Delete this comment?'))return;const r=await db.from('comments').delete().eq('id',d.dataset.cdel);if(r.error)return say(r.error.message);d.closest('.pcm').remove();ncom--;$('pCount').textContent=ncom+' comments'}
-else if(rp){if(typeof report==='function')report('comment',rp.dataset.crep,rp.dataset.cu)}
-else if(u)openUser(u.dataset.u)};
-}
-const _renderPost=render;
-render=async function(){
-if(current==='post'){await renderPost();return}
-await _renderPost();
-if(current==='home'){document.querySelectorAll('article.panel').forEach(a=>{const l=a.querySelector('[data-like]');if(!l||a.dataset.pg)return;a.dataset.pg='1';const open=()=>openPost(l.dataset.like),c=a.querySelector('.actions .muted'),b=a.querySelector('.postbody');if(c){c.style.cursor='pointer';c.style.textDecoration='underline';c.onclick=open}if(b){b.style.cursor='pointer';b.onclick=open}})}
-if(current==='explore'){const root=$('main');if(!$('exGrid')){const sec=document.createElement('div');sec.innerHTML='<h3>Latest posts</h3><div class="grid" id="exGrid"><p class="muted small">Loading…</p></div>';root.appendChild(sec);const r=await db.from('posts').select('id,content,media_url,created_at').order('created_at',{ascending:false}).limit(30),g=$('exGrid');if(!g)return;if(r.error){g.innerHTML='<p class="muted small">'+safe(r.error.message)+'</p>';return}g.innerHTML=(r.data||[]).map(mkTile).join('')||'<p class="muted small">No posts yet.</p>';g.querySelectorAll('[data-pid]').forEach(t=>t.onclick=()=>openPost(t.dataset.pid))}}
-if(current==='profile'||current==='user'){const uid=current==='user'?viewId:user.id,tiles=[...document.querySelectorAll('#main .grid .tile')];if(tiles.length&&uid){const r=await db.from('posts').select('id').eq('user_id',uid).order('created_at',{ascending:false});(r.data||[]).forEach((x,i)=>{const t=tiles[i];if(t){t.dataset.pid=x.id;t.style.cursor='pointer';t.onclick=()=>openPost(x.id)}})}}
-if(current==='notifications'){const els=[...document.querySelectorAll('#main [data-nid]')];if(els.length){const r=await db.from('notifications').select('id,post_id').in('id',els.map(x=>x.dataset.nid)),m={};(r.data||[]).forEach(x=>m[x.id]=x.post_id);els.forEach(x=>{const pid=m[x.dataset.nid];if(pid&&x.dataset.type!=='follow')x.onclick=()=>openPost(pid)})}}
-};let settingsSub=null;
-function openSettings(sub){settingsSub=sub||null;setPage('settings')}
-const svgMenu='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-async function renderSettings(){
-if(typeof stopChat==='function')stopChat();
-const root=$('main');
-const head=t=>`<div class="row" style="margin-bottom:14px"><button class="btn secondary" id="sBack">←</button><h2 style="margin:0">${t}</h2></div>`;
-const bind=()=>{$('sBack').onclick=()=>settingsSub?openSettings(null):setPage('home')};
-const label=t=>`<div class="muted small" style="margin:18px 0 6px">${t}</div>`;
-if(!settingsSub){
-let R={admin:false};try{if(typeof loadRoles==='function')R=await loadRoles()}catch(e){}
-const item=(k,t,s)=>`<div class="user" data-s="${k}" style="cursor:pointer;padding:16px 4px"><div class="grow">${t}${s?`<div class="muted small">${s}</div>`:''}</div><span class="muted">›</span></div>`;
-root.innerHTML=head('Settings and activity')+label('Your account')+item('password','Change password','Update your sign-in password')+item('email','Change email','Currently '+safe(user.email||''))+label('How you use VYBE')+item('likes','Posts you liked')+item('comments','Your comments')+label('Who can interact with you')+item('blocked','Blocked accounts')+(R.admin?label('Admin')+item('admin','Admin dashboard','Reports and bans'):'')+label('More info')+item('about','About VYBE')+'<div class="user" id="sLogout" style="cursor:pointer;padding:16px 4px;color:#ff6685"><b>Log out</b></div>';
-bind();
-root.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const k=x.dataset.s;if(k==='admin')setPage('admin');else openSettings(k)});
-$('sLogout').onclick=()=>$('logout').click();return}
-if(settingsSub==='password'){
-root.innerHTML=head('Change password')+'<section class="panel"><input class="field" id="np1" type="password" placeholder="New password (at least 8 characters)" autocomplete="new-password"><input class="field" id="np2" type="password" placeholder="Repeat new password" autocomplete="new-password"><button class="btn" id="npSave">Update password</button><p id="npMsg" class="small" style="min-height:18px"></p></section>';bind();
-$('npSave').onclick=async()=>{const a=$('np1').value,b=$('np2').value,m=$('npMsg');m.style.color='#ffb7b7';if(a.length<8){m.textContent='Use at least 8 characters.';return}if(a!==b){m.textContent='The two passwords do not match.';return}$('npSave').disabled=true;const r=await db.auth.updateUser({password:a});$('npSave').disabled=false;if(r.error){m.textContent=r.error.message;return}m.style.color='#9fe3bd';m.textContent='Password updated.';$('np1').value='';$('np2').value=''};return}
-if(settingsSub==='email'){
-root.innerHTML=head('Change email')+'<section class="panel"><p class="muted small">Current: '+safe(user.email||'')+'</p><input class="field" id="ne" type="email" placeholder="New email address"><button class="btn" id="neSave">Update email</button><p id="neMsg" class="small" style="min-height:18px"></p></section>';bind();
-$('neSave').onclick=async()=>{const v=$('ne').value.trim(),m=$('neMsg');m.style.color='#ffb7b7';if(!v){m.textContent='Enter an email address.';return}$('neSave').disabled=true;const r=await db.auth.updateUser({email:v},{emailRedirectTo:'https://ifeanyi-favour.github.io/vybe/'});$('neSave').disabled=false;if(r.error){m.textContent=r.error.message;return}m.style.color='#9fe3bd';m.textContent='Check your inbox to confirm the change. You may need to confirm on both your old and new address.'};return}
-if(settingsSub==='likes'){
-root.innerHTML=head('Posts you liked')+'<div class="grid" id="sGrid"><p class="muted small">Loading…</p></div>';bind();
-const l=await db.from('likes').select('post_id').eq('user_id',user.id).limit(200),ids=(l.data||[]).map(x=>x.post_id),g=$('sGrid');if(!g)return;
-if(!ids.length){g.outerHTML='<p class="muted">You have not liked any posts yet.</p>';return}
-const p=await db.from('posts').select('id,content,media_url,created_at').in('id',ids).order('created_at',{ascending:false}).limit(60);
-g.innerHTML=(p.data||[]).map(mkTile).join('')||'<p class="muted small">Those posts are no longer available.</p>';g.querySelectorAll('[data-pid]').forEach(t=>t.onclick=()=>openPost(t.dataset.pid));return}
-if(settingsSub==='comments'){
-root.innerHTML=head('Your comments')+'<div id="sList"><p class="muted small">Loading…</p></div>';bind();
-const c=await db.from('comments').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),box=$('sList');if(!box)return;
-if(c.error){box.innerHTML='<p class="muted">'+safe(c.error.message)+'</p>';return}
-box.innerHTML=(c.data||[]).length?c.data.map(x=>`<div class="user" data-p="${x.post_id}" style="cursor:pointer"><div class="grow"><div style="overflow-wrap:anywhere">${safe(x.content)}</div><div class="muted small">${new Date(x.created_at).toLocaleString()}</div></div><span class="muted">›</span></div>`).join(''):'<p class="muted">You have not commented yet.</p>';
-box.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>openPost(x.dataset.p));return}
-if(settingsSub==='blocked'){
-root.innerHTML=head('Blocked accounts')+'<div id="sList"><p class="muted small">Loading…</p></div>';bind();
-const b=await db.from('blocks').select('blocked_id').eq('blocker_id',user.id),ids=(b.data||[]).map(x=>x.blocked_id),box=$('sList');if(!box)return;
-if(!ids.length){box.innerHTML='<p class="muted">You have not blocked anyone.</p>';return}
-const pf=await db.from('profiles').select('*').in('id',ids);
-box.innerHTML=(pf.data||[]).map(p=>`<div class="user">${av(p)}<div class="grow"><b>${safe(p.display_name)}</b><div class="muted small">@${safe(p.username)}</div></div><button class="btn secondary" data-ub="${p.id}">Unblock</button></div>`).join('');
-box.querySelectorAll('[data-ub]').forEach(x=>x.onclick=async()=>{x.disabled=true;const r=await db.from('blocks').delete().eq('blocker_id',user.id).eq('blocked_id',x.dataset.ub);if(r.error){x.disabled=false;return say(r.error.message)}x.closest('.user').remove();say('Unblocked.')});return}
-if(settingsSub==='about'){
-root.innerHTML=head('About VYBE')+'<section class="panel"><b>VYBE</b><p class="muted">Your people. Your space.</p><p class="muted small">VYBE is in early access, so things may change or break. Messages are stored on VYBE servers and are not end-to-end encrypted.</p></section>';bind()}
-}
-const _renderSet=render;
-render=async function(){
-if(current==='settings'){await renderSettings();return}
-await _renderSet();
-const hd=document.querySelector('.topmobile');
-if(hd&&!$('menuBtn')){const b=document.createElement('button');b.className='nav';b.id='menuBtn';b.innerHTML=svgMenu;b.style.width='auto';b.onclick=()=>openSettings(null);hd.insertBefore(b,hd.firstChild)}
-const sb=document.querySelector('.sidebar'),lo=$('logout');
-if(sb&&lo&&!$('menuNav')){const n=document.createElement('button');n.className='nav';n.id='menuNav';n.innerHTML=svgMenu+'<span style="margin-left:12px">Settings</span>';n.onclick=()=>openSettings(null);sb.insertBefore(n,lo)}
-};{const s=document.createElement('style');s.id='igSkin';s.textContent=`:root{--bg:#000;--panel:#0c0c10;--line:#222228;--muted:#8e8e93;--blue:#3d7bff}body{background:#000!important;color:#f5f5f7}.brand{background:linear-gradient(90deg,#4da3ff,#8a5cff 55%,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;font-style:italic;letter-spacing:-1px;text-transform:lowercase}.sidebar .brand{font-size:32px}.panel{background:#0c0c10;border-color:#1f1f24;box-shadow:none}.authbox{background:#0c0c10;border-color:#1f1f24}.authbox .brand{font-size:46px;text-align:center}.authbox .brand+p{text-align:center}.field{background:#121217;border-color:#26262d}.btn{background:linear-gradient(100deg,#3d7bff,#7a5cff)}.secondary,.btn.secondary{background:#1c1c22;border-color:#2a2a31}.nav.active,.nav:hover{background:#17171c}.topmobile{background:#000!important;border-bottom:1px solid #1a1a1f}.bottom{background:#000!important;border-top:1px solid #1a1a1f}.bottom button{color:#8e8e93;position:relative}.bottom .active{color:#fff}.bottom .vybeBadge,.bottom .msgBadge{position:absolute;top:2px;left:calc(50% + 4px);margin:0!important}.grid{gap:2px}.tile{border-radius:0}article.panel{display:flex;flex-direction:column;background:none;border:0;border-bottom:1px solid #1a1a1f;border-radius:0;padding:12px 0 14px;margin:0 0 2px}article.panel>.posthead,article.panel>#pHead{order:0;margin-bottom:10px}article.panel>.media{order:1;max-height:78vh;object-fit:cover;border-radius:0;background:#000;width:auto;align-self:stretch}article.panel>video.media{object-fit:contain}article.panel>.actions{order:2;border:0;padding:10px 0 2px;margin:0;gap:16px;align-items:center}article.panel>.postbody{order:3;margin:2px 0 6px;font-size:14.5px}article.panel>.comment{order:4}article.panel>.commentform{order:5;margin-top:6px}.posthead .avatar{box-shadow:0 0 0 2px #000,0 0 0 4px #8a5cff}.action{color:#e8e8ec}.action[data-like]{font-size:20px}.liked{color:#ff3b6b!important}#feedToggle{gap:0!important;border-bottom:1px solid #1a1a1f;margin-bottom:6px!important}#feedToggle .btn{background:none!important;border:0;border-radius:0;padding:11px 18px 10px;color:#8e8e93;border-bottom:2px solid transparent;font-weight:700}#feedToggle .btn:not(.secondary){color:#fff;border-bottom-color:#fff}@media(max-width:680px){article.panel>.media{margin:0 -12px}.topmobile{display:grid!important;grid-template-columns:52px 1fr 52px;text-align:center}.topmobile .brand{font-size:30px}}`;document.head.appendChild(s)}
-const logoSvg=i=>`<svg viewBox="0 0 40 40" style="width:1em;height:1em;display:inline-block;vertical-align:-0.12em;margin-right:.3em"><defs><linearGradient id="vl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4da3ff"/><stop offset=".55" stop-color="#8a5cff"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs><rect x="0" y="7" width="5.6" height="30" rx="2.8" fill="url(#vl${i})"/><rect x="8.5" y="17" width="5.6" height="20" rx="2.8" fill="url(#vl${i})"/><rect x="17" y="27" width="5.6" height="10" rx="2.8" fill="url(#vl${i})"/><rect x="25.5" y="17" width="5.6" height="20" rx="2.8" fill="url(#vl${i})"/><rect x="34" y="7" width="5.6" height="30" rx="2.8" fill="url(#vl${i})"/></svg>`;
-function applyLogo(){document.querySelectorAll('.brand').forEach((b,i)=>{if(b.dataset.lg2)return;b.dataset.lg2='1';b.dataset.lg='1';b.querySelectorAll('svg').forEach(x=>x.remove());b.insertAdjacentHTML('afterbegin',logoSvg(i))})}
-{document.querySelectorAll('link[rel="icon"]').forEach(l=>l.remove());const fl=document.createElement('link');fl.rel='icon';fl.href='data:image/svg+xml,'+encodeURIComponent(logoSvg('f').replace(/style="[^"]*"/,'width="64" height="64"'));document.head.appendChild(fl)}
-applyLogo();
-const _renderIG=render;
-render=async function(){
-await _renderIG();
-applyLogo();
-document.querySelectorAll('.topmobile button').forEach(b=>{if(b.id!=='menuBtn'&&b.id!=='adminNavM')b.remove()});
-const bt=document.querySelector('.bottom');
-if(bt&&!$('plusBtn')){const p=document.createElement('button');p.id='plusBtn';p.innerHTML='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>';p.onclick=()=>{setPage('home');let n=0;const iv=setInterval(()=>{const t=$('postText');if(t||++n>25){clearInterval(iv);if(t){t.scrollIntoView({block:'center'});t.focus()}}},120)};bt.insertBefore(p,bt.children[2]||null)}
-document.querySelectorAll('article.panel').forEach(a=>{const pb=a.querySelector(':scope>.postbody');if(!pb||pb.dataset.cap)return;pb.dataset.cap='1';const n=a.querySelector('.posthead .grow b,#pHead .grow b');if(n){const b=document.createElement('b');b.textContent=n.textContent+' ';pb.prepend(b)}});
-if(current==='profile'){const sv=$('save'),sec=sv&&sv.closest('section.panel'),g=document.querySelector('.profilehead .grow');if(sec&&g&&!$('editToggle')){sec.style.display='none';const b=document.createElement('button');b.id='editToggle';b.className='btn secondary';b.style.cssText='margin-top:10px;width:100%';b.textContent='Edit profile';b.onclick=()=>{const open=sec.style.display==='none';sec.style.display=open?'':'none';b.textContent=open?'Close':'Edit profile';if(open)sec.scrollIntoView({behavior:'smooth'})};g.appendChild(b)}}
-};{const s=document.createElement('style');s.id='igSkin2';s.textContent=`:root{color-scheme:dark}html[data-theme=light]{color-scheme:light;--bg:#fff;--panel:#fff;--line:#e4e4e8;--muted:#737378}html[data-theme=light] body{background:#fff!important;color:#111}html[data-theme=light] .panel,html[data-theme=light] .authbox{background:#fff;border-color:#e6e6ea}html[data-theme=light] .field{background:#f4f4f6;border-color:#e2e2e6;color:#111}html[data-theme=light] .secondary,html[data-theme=light] .btn.secondary{background:#efeff2;border-color:#e2e2e6;color:#111}html[data-theme=light] .nav{color:#333}html[data-theme=light] .nav.active,html[data-theme=light] .nav:hover{background:#f0f0f3;color:#000}html[data-theme=light] .topmobile{background:#fff!important;border-bottom-color:#ececf0}html[data-theme=light] .bottom{background:#fff!important;border-top-color:#ececf0}html[data-theme=light] .bottom button{color:#8e8e93}html[data-theme=light] .bottom .active{color:#000}html[data-theme=light] article.panel{background:none;border-bottom-color:#eee}html[data-theme=light] article.panel>.media{background:#f4f4f4}html[data-theme=light] .posthead .avatar{box-shadow:0 0 0 2px #fff,0 0 0 4px #8a5cff}html[data-theme=light] .action{color:#222}html[data-theme=light] .comment,html[data-theme=light] .pcm{border-top-color:#eee!important}html[data-theme=light] .tile{background:#f0f0f2}html[data-theme=light] .bubble.them{background:#efeff2;color:#111}html[data-theme=light] .bubble.me{color:#fff}html[data-theme=light] #feedToggle{border-bottom-color:#ececf0}html[data-theme=light] #feedToggle .btn{color:#8e8e93}html[data-theme=light] #feedToggle .btn:not(.secondary){color:#000;border-bottom-color:#000}html[data-theme=light] .user[style*="172744"]{background:#e8f0ff!important}html[data-theme=light] #authMessage,html[data-theme=light] #npMsg,html[data-theme=light] #neMsg,html[data-theme=light] .panel[style*="ffb7b7"]{filter:brightness(.55) saturate(1.6)}@keyframes vfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#main>*{animation:vfade .28s ease both}@media(prefers-reduced-motion:reduce){#main>*{animation:none}}article.panel>img.media{touch-action:manipulation}@media(max-width:680px){.topmobile{display:flex!important;justify-content:space-between;align-items:center;text-align:left}#hdrRight{display:flex;align-items:center}#hdrRight .nav{width:auto;margin:0}#bellBtn{position:relative;padding:12px 10px;cursor:pointer}#bellBtn .vybeBadge{position:absolute;top:6px;right:2px;margin:0!important;padding:0 5px;font-size:10px;line-height:15px}.bottom [data-page="notifications"]{display:none}}`;document.head.appendChild(s)}
-function getTheme(){try{return localStorage.getItem('vybe-theme')||'dark'}catch(e){return 'dark'}}
-function applyTheme(){const t=getTheme(),dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#000000':'#ffffff'}
-function setTheme(v){try{localStorage.setItem('vybe-theme',v)}catch(e){}applyTheme()}
-applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-function renderAppearance(){const root=$('main'),cur=getTheme();const opt=(k,t,s)=>`<div class="user" data-th="${k}" style="cursor:pointer;padding:16px 4px"><div class="grow">${t}<div class="muted small">${s}</div></div><span style="font-size:18px">${cur===k?'●':'○'}</span></div>`;root.innerHTML='<div class="row" style="margin-bottom:14px"><button class="btn secondary" id="sBack">←</button><h2 style="margin:0">Appearance</h2></div>'+opt('dark','Dark','Black background')+opt('light','Light','White background')+opt('system','Match my device','Switches with your phone');$('sBack').onclick=()=>openSettings(null);root.querySelectorAll('[data-th]').forEach(x=>x.onclick=()=>{setTheme(x.dataset.th);renderAppearance()})}
-function ago(iso){const s=Math.max(0,(Date.now()-new Date(iso))/1000);if(s<60)return 'now';const m=s/60;if(m<60)return Math.floor(m)+'m';const h=m/60;if(h<24)return Math.floor(h)+'h';const d=h/24;if(d<7)return Math.floor(d)+'d';if(d<35)return Math.floor(d/7)+'w';const dt=new Date(iso);return dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:dt.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}
-function burst(x,y){const h=document.createElement('div');h.textContent='♥';h.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;transform:translate(-50%,-50%) scale(.4);font:84px system-ui;color:#ff3b6b;pointer-events:none;z-index:50;opacity:0;text-shadow:0 4px 24px #0008;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .35s';document.body.appendChild(h);requestAnimationFrame(()=>{h.style.opacity='1';h.style.transform='translate(-50%,-50%) scale(1)'});setTimeout(()=>{h.style.opacity='0';h.style.transform='translate(-50%,-70%) scale(1.15)'},520);setTimeout(()=>h.remove(),950)}
-{let last=0,lt=null;document.addEventListener('click',e=>{const m=e.target.closest('article.panel>img.media');if(!m||!user)return;const now=Date.now();if(lt===m&&now-last<320){last=0;const a=m.closest('article.panel'),b=a.querySelector('[data-like]'),pl=a.querySelector('#pLike');if(b&&!b.classList.contains('liked')&&typeof like==='function')like(b.dataset.like);else if(pl&&!pl.classList.contains('liked'))pl.click();burst(e.clientX,e.clientY);if(navigator.vibrate)navigator.vibrate(12)}else{last=now;lt=m}})}
-const bellSvg='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
-const _renderFin=render;
-render=async function(){
-if(current==='settings'&&settingsSub==='appearance'){renderAppearance();return}
-await _renderFin();
-const hd=document.querySelector('.topmobile');
-if(hd){let r=$('hdrRight');if(!r){r=document.createElement('div');r.id='hdrRight';hd.appendChild(r)}
-if(!$('bellBtn')){const b=document.createElement('div');b.id='bellBtn';b.className='nav';b.dataset.page='notifications';b.dataset.ic='1';b.setAttribute('role','button');b.innerHTML=bellSvg;b.onclick=()=>setPage('notifications');r.appendChild(b);if(typeof updateBadge==='function')updateBadge()}
-const am=$('adminNavM');if(am&&am.parentElement!==r)r.insertBefore(am,r.firstChild);
-const mb=$('menuBtn');if(mb&&mb.parentElement!==r)r.appendChild(mb);
-hd.querySelectorAll(':scope>div:not(.brand):not(#hdrRight)').forEach(d=>{if(!d.children.length)d.remove()})}
-document.querySelectorAll('.brand').forEach(b=>{if(b.dataset.tap)return;b.dataset.tap='1';b.style.cursor='pointer';b.onclick=()=>{if(!user)return;if(current==='home')scrollTo({top:0,behavior:'smooth'});else setPage('home')}});
-if(current==='settings'&&!settingsSub){const first=document.querySelector('#main > .muted.small');if(first&&!$('appearRow')){first.insertAdjacentHTML('beforebegin','<div class="muted small" style="margin:18px 0 6px">Display</div><div class="user" id="appearRow" style="cursor:pointer;padding:16px 4px"><div class="grow">Appearance<div class="muted small">'+({dark:'Dark',light:'Light',system:'Match my device'}[getTheme()]||'Dark')+'</div></div><span class="muted">›</span></div>');$('appearRow').onclick=()=>openSettings('appearance')}}
-if(current==='home'){const arts=[...document.querySelectorAll('article.panel')].filter(a=>a.querySelector('[data-like]')&&!a.dataset.tm);if(arts.length){arts.forEach(a=>a.dataset.tm='1');const ids=arts.map(a=>a.querySelector('[data-like]').dataset.like),r=await db.from('posts').select('id,created_at').in('id',ids),m={};(r.data||[]).forEach(x=>m[String(x.id)]=x.created_at);arts.forEach(a=>{const id=a.querySelector('[data-like]').dataset.like,t=a.querySelector('.posthead .muted.small');if(t&&m[id])t.textContent=t.textContent.replace(/·.*$/,'· '+ago(m[id]))})}}
-};{
-  const s = document.createElement('style');
-  s.id = 'vybeHeaderPolish';
-  s.textContent = `
-    /* Sticky top bar that smoothly hides on scroll down */
-    .topmobile {
-      position: sticky !important;
-      top: 0;
-      z-index: 40;
-      transition: transform .22s cubic-bezier(.4, 0, .2, 1);
-      will-change: transform;
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">VYBE</div>
+      <nav id="sideNav"></nav>
+      <div class="nav-bottom">
+        <button class="nav" id="settingsNav"></button>
+        <button class="nav" id="logoutBtn"></button>
+      </div>
+    </aside>
+    <header class="mobile-header">
+      <div class="brand">VYBE</div>
+      <div class="row"><button class="action" id="mobileSettings" aria-label="Settings"></button><button class="action" id="mobileMessages" aria-label="Messages"></button></div>
+    </header>
+    <div class="main-wrap"><main id="main" class="main"></main></div>
+    <nav class="mobile-nav" id="mobileNav"></nav>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const SUPABASE_URL = 'https://hulvsuwfvxpbrcvhdrep.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Ki7y4n-AL4JB8W4Dwvdo2A_3m74KwFC';
+    let supabase = null, user = null, profile = null, currentPage = 'home';
+    let signupMode = false, authBusy = false, chatWith = null, chatTimer = null, feedMode = 'following';
+    let profiles = [], roles = {admin:false,banned:false};
+    let recoveryPending = new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'||new URLSearchParams(location.search).get('type')==='recovery';
+
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const toast = (message) => { const el=$('toast'); el.textContent=message; el.classList.remove('hidden'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.add('hidden'),3200); };
+
+    const icons = {
+      home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>',
+      search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+      add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
+      messages:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.2A8 8 0 1 1 21 12z"/></svg>',
+      notifications:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20h4"/></svg>',
+      profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+      settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2H9.8V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L5 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3.8 14h-.2V9.8h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L5 6.8 6.8 5l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 9.8 4v-.2H15V4a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V15h-.2a1.7 1.7 0 0 0-1.6 0z"/></svg>',
+      logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg>',
+      heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>',
+      comment:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.2A8 8 0 1 1 21 12z"/></svg>',
+      send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
+    };
+    function navItem(page,label,icon){return `<button class="nav ${currentPage===page?'active':''}" data-page="${page}">${icons[icon]}<span>${label}</span></button>`}
+    function buildNav(){
+      const items=[['home','Home','home'],['search','Search','search'],['messages','Messages','messages'],['notifications','Notifications','notifications'],['profile','Profile','profile']];
+      $('sideNav').innerHTML=items.map(x=>navItem(...x)).join('')+(roles.admin?navItem('admin','Admin','settings'):'');
+      $('mobileNav').innerHTML=items.map(([p,l,i])=>`<button class="${currentPage===p?'active':''}" data-page="${p}" aria-label="${l}">${icons[i]}</button>`).join('');
+      $('settingsNav').innerHTML=icons.settings+'<span>Settings</span>';
+      $('logoutBtn').innerHTML=icons.logout+'<span>Log out</span>';
+      $('mobileSettings').innerHTML=icons.settings;
+      $('mobileMessages').innerHTML=icons.messages;
+      document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>setPage(el.dataset.page));
     }
-    .topmobile.hdr-hidden {
-      transform: translateY(-100%);
+    function setPage(page){ stopChat(); currentPage=page; buildNav(); render(); }
+
+    function setAuthMessage(message,error=true){ const el=$('authMessage'); el.textContent=message||''; el.style.color=error?'#ff9aa2':'#78d6a3'; }
+    function updateAuthMode(){
+      $('authTitle').textContent=signupMode?'Create your account':'Welcome back';
+      $('authUsername').classList.toggle('hidden',!signupMode); $('authUsername').required=signupMode;
+      $('authPassword').autocomplete=signupMode?'new-password':'current-password';
+      $('authSubmit').textContent=signupMode?'Sign up':'Log in';
+      $('forgotLine').classList.toggle('hidden',signupMode);
+      $('authSwitch').innerHTML=signupMode?'Already have an account? <a href="#" data-switch="login">Log in</a>':'Don’t have an account? <a href="#" data-switch="signup">Sign up</a>';
+      $('authSwitch').querySelector('a').onclick=e=>{e.preventDefault();signupMode=!signupMode;updateAuthMode();setAuthMessage('',false)};
+      setAuthMessage('',false);
     }
 
-    /* Clean, mature Instagram-style text wordmark */
-    .topmobile .brand svg,
-    .topmobile .brand img {
-      display: none !important;
+    function avatar(p,size=false){
+      const letter=esc((p?.display_name||p?.username||'V').slice(0,1).toUpperCase());
+      return `<div class="avatar ${size?'big':''}">${p?.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:letter}</div>`;
     }
-    .topmobile .brand {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-      font-size: 23px !important;
-      font-weight: 700 !important;
-      letter-spacing: -0.04em !important;
-      background: none !important;
-      -webkit-background-clip: initial !important;
-      -webkit-text-fill-color: currentColor !important;
-      color: #fff !important;
+    async function loadProfiles(ids=[]){
+      let q=supabase.from('profiles').select('*').limit(150);
+      if(ids.length) q=supabase.from('profiles').select('*').in('id',[...new Set(ids)]).limit(150);
+      const {data,error}=await q; if(!error) profiles=data||[];
     }
-    html[data-theme=light] .topmobile .brand {
-      color: #000 !important;
+    function getProfile(id){return profiles.find(p=>p.id===id)||{id,username:'member',display_name:'VYBE member'};}
+    async function loadRoles(){
+      const [admin,banned]=await Promise.all([
+        supabase.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle(),
+        supabase.from('banned_users').select('user_id').eq('user_id',user.id).maybeSingle()
+      ]);
+      if(admin.error||banned.error){
+        const error=admin.error||banned.error;
+        console.error('Could not verify VYBE account permissions:',error);
+        roles={admin:false,banned:false};
+        toast('Could not verify account permissions. Protected actions may be unavailable.');
+      }else roles={admin:!!admin.data,banned:!!banned.data};
+      return roles;
     }
 
-    /* Hide the 3-line menu icon everywhere except Profile */
-    #menuBtn {
-      display: none !important;
+    async function ensureProfile(authUser){
+      let {data,error}=await supabase.from('profiles').select('*').eq('id',authUser.id).maybeSingle();
+      if(error) throw error;
+      if(data) return data;
+      const metadataUsername=(authUser.user_metadata?.username||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,30);
+      let username=metadataUsername||String(authUser.email||'member').split('@')[0].replace(/[^a-z0-9_]/gi,'').toLowerCase().slice(0,30)||'member';
+      if(username.length<3) username='user_'+username;
+      const baseName=username;
+      let attempt=0;
+      while(attempt<20){
+        const candidate=attempt?`${username}${attempt}`:username;
+        const insert=await supabase.from('profiles').insert({id:authUser.id,username:candidate,display_name:baseName,bio:''}).select('*').maybeSingle();
+        if(!insert.error) return insert.data;
+        if(insert.error.code!=='23505') throw insert.error;
+        attempt++;
+      }
+      throw new Error('Could not create a unique username. Try another name.');
     }
-    body[data-vybe-page="profile"] #menuBtn {
-      display: inline-flex !important;
+
+    async function startSession(authUser){
+      user=authUser; profile=await ensureProfile(authUser); await loadProfiles(); await loadRoles();
+      $('authPage').classList.add('hidden'); $('app').classList.remove('hidden');
+      const theme=localStorage.getItem('vybeTheme')||'dark';
+      if(theme==='light') document.documentElement.classList.add('light');
+      buildNav(); setPage('home');
     }
-  `;
-  document.head.appendChild(s);
-}
 
-/* Scroll listener: hide header on scroll down, show on scroll up */
-(function () {
-  let lastY = window.scrollY || 0;
-  let ticking = false;
+    $('authForm').addEventListener('submit',async e=>{
+      e.preventDefault(); if(authBusy||!supabase) return;
+      const email=$('authEmail').value.trim(),password=$('authPassword').value;
+      if(!email||password.length<6){setAuthMessage('Enter an email and a password of at least 6 characters.');return}
+      authBusy=true;$('authSubmit').disabled=true;
+      setAuthMessage(signupMode?'Creating account…':'Signing in…',false); $('authSubmit').textContent='Please wait…';
+      try{
+        let result;
+        if(signupMode){
+          const username=$('authUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+          if(username.length<3){throw new Error('Use at least 3 letters, numbers or underscores in your username.')}
+          const q=await supabase.from('profiles').select('id').eq('username',username).limit(1);
+          if(q.data?.length) throw new Error('That username is already taken.');
+          result=await supabase.auth.signUp({email,password,options:{data:{username},emailRedirectTo:location.href}});
+        }else result=await supabase.auth.signInWithPassword({email,password});
+        if(result.error) throw result.error;
+        if(signupMode&&!result.data.session){setAuthMessage('Check your email to confirm your account, then log in.',false);return}
+        if(!result.data.user) throw new Error('Authentication returned no session.');
+        await startSession(result.data.user);
+      }catch(error){console.error(error);setAuthMessage(error.message||'Sign-in failed. Please try again.')}
+      finally{authBusy=false;$('authSubmit').disabled=false;$('authSubmit').textContent=signupMode?'Sign up':'Log in'}
+    });
+    $('forgotPassword').onclick=async e=>{
+      e.preventDefault();
+      if(!supabase)return setAuthMessage('The connection is still loading. Please try again.');
+      const email=$('authEmail').value.trim();
+      if(!email||!$('authEmail').checkValidity()){setAuthMessage('Enter your email address first.');return}
+      const button=$('forgotPassword');button.textContent='Sending…';
+      const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      button.textContent='Forgot password?';
+      if(error)setAuthMessage(error.message);else setAuthMessage('If an account exists for that email, a reset link is on its way.',false);
+    };
+    $('recoveryForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const password=$('recoveryPassword').value,confirmPassword=$('recoveryConfirm').value;
+      if(password.length<8){setAuthMessage('Use at least 8 characters.');return}
+      if(password!==confirmPassword){setAuthMessage('The passwords do not match.');return}
+      const button=$('recoveryForm').querySelector('button');button.disabled=true;
+      const {error}=await supabase.auth.updateUser({password});
+      button.disabled=false;
+      if(error){setAuthMessage(error.message);return}
+      $('recoveryForm').classList.add('hidden');
+      $('authForm').classList.remove('hidden');
+      $('authSwitch').classList.remove('hidden');
+      recoveryPending=false;
+      history.replaceState(null,'',location.pathname);
+      updateAuthMode();
+      setAuthMessage('Password updated. You can now sign in.',false);
+    });
+    updateAuthMode();
 
-  window.addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const y = window.scrollY || 0;
-      const hd = document.querySelector('.topmobile');
-      if (hd) {
-        if (y > 60 && y > lastY + 4) {
-          hd.classList.add('hdr-hidden');
-        } else if (y < lastY - 4 || y <= 10) {
-          hd.classList.remove('hdr-hidden');
+    function initSupabase(){
+      if(!window.supabase?.createClient){setAuthMessage('Could not load the VYBE connection. Check your internet connection and refresh.');return}
+      supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      supabase.auth.getSession().then(({data})=>{
+        if(recoveryPending){showRecoveryForm();return}
+        if(data?.session?.user) startSession(data.session.user).catch(e=>setAuthMessage(e.message));
+      });
+    }
+    initSupabase();
+    function showRecoveryForm(){
+      $('app').classList.add('hidden');$('authPage').classList.remove('hidden');
+      $('authTitle').textContent='Reset your password';
+      $('authForm').classList.add('hidden');$('forgotLine').classList.add('hidden');$('authSwitch').classList.add('hidden');
+      $('recoveryForm').classList.remove('hidden');
+      setAuthMessage('Choose a new password for your account.',false);
+    }
+    supabase?.auth?.onAuthStateChange((event,session)=>{
+      if(event==='SIGNED_OUT')location.reload();
+      if(event==='PASSWORD_RECOVERY'&&session?.user){recoveryPending=true;showRecoveryForm()}
+    });
+
+    async function uploadFile(bucket,file){
+      if(!file) return null;
+      const maxSize=bucket==='avatars'?5*1024*1024:50*1024*1024;
+      if(file.size>maxSize) throw new Error(`Choose a file smaller than ${bucket==='avatars'?'5':'50'} MB.`);
+      if(!/^image\/|^video\//.test(file.type)) throw new Error('Choose an image or video.');
+      const ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').toLowerCase();
+      const path=`${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const {error}=await supabase.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+      if(error) throw error;
+      return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+    }
+
+    async function publishPost(){
+      const text=$('postText').value.trim(),file=$('postFile').files[0];
+      if(!text&&!file){toast('Write something or choose a photo or video.');return}
+      const button=$('publishPost');button.disabled=true;
+      try{
+        const mediaUrl=file?await uploadFile('post-media',file):null;
+        const {error}=await supabase.from('posts').insert({user_id:user.id,content:text,media_url:mediaUrl});
+        if(error) throw error;
+        $('postText').value='';$('postFile').value='';toast('Post shared.');
+        await render();
+      }catch(error){toast(error.message)}
+      finally{button.disabled=false}
+    }
+
+    function media(url){
+      if(!url) return '';
+      if(/\.(mp4|webm|mov)(\?|$)/i.test(url)) return `<video class="post-media" src="${esc(url)}" controls playsinline></video>`;
+      return `<img class="post-media" src="${esc(url)}" alt="Post media" loading="lazy">`;
+    }
+
+    async function renderHome(){
+      const main=$('main');
+      await loadRoles();
+      main.innerHTML=`<div class="feed-tabs"><button class="feed-tab ${feedMode==='following'?'active':''}" data-feed="following">Following</button><button class="feed-tab ${feedMode==='everyone'?'active':''}" data-feed="everyone">Everyone</button></div>
+        ${roles.banned?'<div class="empty" role="status">Your account is restricted from posting or interacting.</div>':''}
+        ${roles.banned?'':`<section class="panel composer">${avatar(profile)}<div class="grow"><textarea id="postText" class="field" maxlength="2000" placeholder="Share something…"></textarea><div class="composer-actions"><label>＋ Photo or video<input id="postFile" type="file" accept="image/*,video/*"></label><button class="btn" id="publishPost">Post</button></div></div></section>`}<div id="feed"></div>`;
+      main.querySelectorAll('[data-feed]').forEach(b=>b.onclick=()=>{feedMode=b.dataset.feed;renderHome()});
+      if($('publishPost')) $('publishPost').onclick=publishPost;
+      let postQuery=supabase.from('posts').select('*').order('created_at',{ascending:false}).limit(40);
+      if(feedMode==='following'){
+        const {data:follows,error:followError}=await supabase.from('follows').select('following_id').eq('follower_id',user.id);
+        if(!followError){
+          const ids=[user.id,...(follows||[]).map(x=>x.following_id)];
+          postQuery=supabase.from('posts').select('*').in('user_id',ids).order('created_at',{ascending:false}).limit(40);
         }
       }
-      lastY = Math.max(0, y);
-      ticking = false;
-    });
-  }, { passive: true });
-})();
+      const {data:posts,error}=await postQuery;
+      if(error){$('feed').innerHTML=`<div class="empty">Could not load posts: ${esc(error.message)}</div>`;return}
+      const list=posts||[]; await loadProfiles(list.map(p=>p.user_id));
+      const ids=list.map(p=>p.id);
+      const likesMap={},mine=new Set(),commentsMap={};
+      if(ids.length){
+        const [likesRes,commentsRes]=await Promise.all([
+          supabase.from('likes').select('post_id,user_id').in('post_id',ids),
+          supabase.from('comments').select('*').in('post_id',ids).order('created_at',{ascending:true})
+        ]);
+        (likesRes.data||[]).forEach(x=>{likesMap[x.post_id]=(likesMap[x.post_id]||0)+1;if(x.user_id===user.id)mine.add(x.post_id)});
+        (commentsRes.data||[]).forEach(x=>{(commentsMap[x.post_id]??=[]).push(x)});
+      }
+      await loadProfiles([...list.map(p=>p.user_id),...Object.values(commentsMap).flat().map(c=>c.user_id)]);
+      const feed=$('feed');
+      if(!list.length){feed.innerHTML='<div class="empty"><b>No posts yet</b><p class="muted">Follow people or share the first post.</p></div>';return}
+      feed.innerHTML=list.map(post=>{
+        const p=getProfile(post.user_id),comments=commentsMap[post.id]||[];
+        const preview=comments.slice(-2).map(c=>{const cp=getProfile(c.user_id);return `<div class="comment-row"><b>${esc(cp.username)}</b>${esc(c.content)}</div>`}).join('');
+        return `<article class="post-card" data-post="${post.id}">
+          <div class="post-head" data-open-user="${p.id}" role="button">${avatar(p)}<div><b>${esc(p.username)}</b><div class="small muted">${new Date(post.created_at).toLocaleDateString()}</div></div>${post.user_id===user.id||roles.admin?'<button class="post-menu" data-delete-post="'+esc(post.id)+'" aria-label="Delete post">•••</button>':''}</div>
+          ${post.content?`<div class="post-caption"><b>${esc(p.username)}</b>${esc(post.content)}</div>`:''}
+          ${media(post.media_url)}
+          <div class="post-actions"><button class="action ${mine.has(post.id)?'liked':''}" data-like="${esc(post.id)}" ${roles.banned?'disabled':''}>${icons.heart}<span>${likesMap[post.id]||0}</span></button><button class="action" data-open-post="${esc(post.id)}" aria-label="Comments">${icons.comment}<span>${comments.length}</span></button>${post.user_id!==user.id?`<button class="action" data-report-post="${esc(post.id)}" data-reported-user="${esc(post.user_id)}" aria-label="Report post" style="margin-left:auto">⚑</button>`:''}</div>
+          <div class="comments-preview">${preview}</div>
+          ${roles.banned?'':`<div class="comment-form"><input id="comment-${esc(post.id)}" maxlength="500" placeholder="Add a comment…"><button data-comment="${esc(post.id)}">Post</button></div>`}
+        </article>`;
+      }).join('');
+      feed.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>toggleLike(b.dataset.like,b));
+      feed.querySelectorAll('[data-comment]').forEach(b=>b.onclick=()=>addComment(b.dataset.comment));
+      feed.querySelectorAll('[data-open-post]').forEach(b=>b.onclick=()=>openPost(b.dataset.openPost));
+      feed.querySelectorAll('[data-open-user]').forEach(b=>b.onclick=e=>{if(!e.target.closest('[data-delete-post]'))openUser(b.dataset.openUser)});
+      feed.querySelectorAll('[data-delete-post]').forEach(b=>b.onclick=()=>deletePost(b.dataset.deletePost));
+      feed.querySelectorAll('[data-report-post]').forEach(b=>b.onclick=()=>report('post',b.dataset.reportPost,b.dataset.reportedUser));
+    }
 
-/* Keep body[data-vybe-page] synced so #menuBtn only shows on Profile */
-(function () {
-  const _prevRender = render;
-  render = async function () {
-    await _prevRender();
-    document.body.dataset.vybePage = typeof current !== 'undefined' ? current : '';
-    const hd = document.querySelector('.topmobile');
-    if (hd) hd.classList.remove('hdr-hidden');
-  };
-})();</script></body></html>
+    async function toggleLike(postId,button){
+      if(button.dataset.busy)return;button.dataset.busy='1';
+      const liked=button.classList.contains('liked'),countEl=button.querySelector('span'),count=parseInt(countEl.textContent)||0;
+      button.classList.toggle('liked',!liked);countEl.textContent=Math.max(0,count+(liked?-1:1));
+      const result=liked?await supabase.from('likes').delete().eq('post_id',postId).eq('user_id',user.id):await supabase.from('likes').insert({post_id:postId,user_id:user.id});
+      delete button.dataset.busy;
+      if(result.error){button.classList.toggle('liked',liked);countEl.textContent=count;toast(result.error.message)}
+    }
+    async function addComment(postId){
+      const input=$(`comment-${postId}`),content=input.value.trim();if(!content)return;
+      const {error}=await supabase.from('comments').insert({post_id:postId,user_id:user.id,content});
+      if(error) return toast(error.message);
+      input.value='';await render();
+    }
+    async function deletePost(postId){
+      if(!confirm('Delete this post?'))return;
+      const {error}=await supabase.from('posts').delete().eq('id',postId);
+      if(error) toast(error.message);else {toast('Post deleted.');await render()}
+    }
+    async function report(type,id,reportedUser){
+      const reason=(prompt('Why are you reporting this? Please give a short reason.')||'').trim();
+      if(!reason)return;
+      const {error}=await supabase.from('reports').insert({
+        reporter_id:user.id,target_type:type,target_id:String(id),reported_user:reportedUser||null,reason:reason.slice(0,500)
+      });
+      if(error)toast(error.message);else toast('Report sent. Thank you.');
+    }
+
+    async function openPost(postId){
+      const {data:post,error}=await supabase.from('posts').select('*').eq('id',postId).maybeSingle();
+      if(error||!post){toast(error?.message||'Post not found.');return}
+      const [likesRes,commentsRes,profileRes]=await Promise.all([
+        supabase.from('likes').select('user_id').eq('post_id',postId),
+        supabase.from('comments').select('*').eq('post_id',postId).order('created_at',{ascending:true}),
+        supabase.from('profiles').select('*').eq('id',post.user_id).maybeSingle()
+      ]);
+      const p=profileRes.data||getProfile(post.user_id),likes=likesRes.data||[],comments=commentsRes.data||[];
+      await loadProfiles(comments.map(c=>c.user_id));
+      $('main').innerHTML=`<button class="btn secondary" id="backPost">← Back</button><article class="post-card" style="margin-top:12px"><div class="post-head" id="postProfile">${avatar(p)}<div><b>${esc(p.username)}</b></div></div>${media(post.media_url)}${post.content?`<div class="post-caption"><b>${esc(p.username)}</b>${esc(post.content)}</div>`:''}<div class="post-actions"><button class="action ${likes.some(l=>l.user_id===user.id)?'liked':''}" id="detailLike" ${roles.banned?'disabled':''}>${icons.heart}<span>${likes.length}</span></button>${post.user_id===user.id||roles.admin?'<button class="action" id="detailDelete" style="margin-left:auto">Delete</button>':''}${post.user_id!==user.id?'<button class="action" id="detailReport" style="margin-left:auto">⚑ Report</button>':''}</div><div id="detailComments">${comments.map(c=>{const cp=getProfile(c.user_id);return `<div class="comment-row"><b>${esc(cp.username)}</b>${esc(c.content)}${c.user_id===user.id||roles.admin?` <button class="action small" data-delete-comment="${esc(c.id)}">Delete</button>`:c.user_id!==user.id?` <button class="action small" data-report-comment="${esc(c.id)}" data-comment-user="${esc(c.user_id)}">⚑</button>`:''}</div>`}).join('')}</div>${roles.banned?'':`<div class="comment-form"><input id="detailComment" maxlength="500" placeholder="Add a comment…"><button id="sendDetailComment">Post</button></div>`}</article>`;
+      $('backPost').onclick=()=>render();
+      $('postProfile').onclick=()=>openUser(p.id);
+      $('detailLike').onclick=()=>toggleLike(postId,$('detailLike')).then(()=>openPost(postId));
+      if($('detailDelete'))$('detailDelete').onclick=()=>deletePost(postId);
+      if($('detailReport'))$('detailReport').onclick=()=>report('post',postId,p.id);
+      if($('sendDetailComment'))$('sendDetailComment').onclick=async()=>{const i=$('detailComment'),c=i.value.trim();if(!c)return;const r=await supabase.from('comments').insert({post_id:postId,user_id:user.id,content:c});if(r.error)toast(r.error.message);else openPost(postId)};
+      document.querySelectorAll('[data-delete-comment]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete comment?'))return;const r=await supabase.from('comments').delete().eq('id',b.dataset.deleteComment);if(r.error)toast(r.error.message);else openPost(postId)});
+      document.querySelectorAll('[data-report-comment]').forEach(b=>b.onclick=()=>report('comment',b.dataset.reportComment,b.dataset.commentUser));
+    }
+
+    async function renderSearch(){
+      $('main').innerHTML=`<h1 style="font-size:20px;margin:0 0 12px">Search</h1><div class="search-box"><input id="searchInput" class="field" placeholder="Search users"><button class="btn" id="searchSubmit">Search</button></div><div id="searchResults"></div>`;
+      const run=async()=>{const term=$('searchInput').value.trim().replace(/[%_,]/g,'');if(!term){$('searchResults').innerHTML='';return}const {data,error}=await supabase.from('profiles').select('*').or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).neq('id',user.id).limit(30);if(error)return toast(error.message);$('searchResults').innerHTML=(data||[]).length?(data||[]).map(p=>`<div class="user-row clickable" data-user="${p.id}">${avatar(p)}<div class="grow"><b>${esc(p.display_name)}</b><div class="small muted">@${esc(p.username)}</div></div></div>`).join(''):'<div class="empty muted">No users found.</div>';document.querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>openUser(b.dataset.user))};
+      $('searchSubmit').onclick=run;$('searchInput').onkeydown=e=>{if(e.key==='Enter')run()};
+    }
+
+    async function followCounts(id){
+      const [followers,following]=await Promise.all([
+        supabase.from('follows').select('*',{count:'exact',head:true}).eq('following_id',id),
+        supabase.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id)
+      ]);return{followers:followers.count||0,following:following.count||0}
+    }
+    async function openUser(id){
+      if(id===user.id){setPage('profile');return}
+      const [pRes,postsRes,followRes,blockRes,blockedByRes]=await Promise.all([
+        supabase.from('profiles').select('*').eq('id',id).maybeSingle(),
+        supabase.from('posts').select('*').eq('user_id',id).order('created_at',{ascending:false}),
+        supabase.from('follows').select('follower_id').eq('follower_id',user.id).eq('following_id',id).maybeSingle(),
+        supabase.from('blocks').select('blocker_id').eq('blocker_id',user.id).eq('blocked_id',id).maybeSingle(),
+        supabase.from('blocks').select('blocker_id').eq('blocker_id',id).eq('blocked_id',user.id).maybeSingle()
+      ]);
+      if(pRes.error||!pRes.data){toast(pRes.error?.message||'Profile not found.');return}
+      const p=pRes.data,posts=postsRes.data||[],isFollowing=!!followRes.data;
+      if(blockRes.error||blockedByRes.error){toast((blockRes.error||blockedByRes.error).message);return}
+      const isBlocked=!!blockRes.data,blockedBy=!!blockedByRes.data;
+      const counts=await followCounts(id);
+      $('main').innerHTML=`<button class="btn secondary" id="backProfile">← Back</button><section class="profile-head"><div>${avatar(p,true)}</div><div class="profile-info grow"><div class="profile-name"><h1>${esc(p.display_name||p.username)}</h1></div><div class="stats"><span><b>${posts.length}</b> posts</span><button id="followersStat"><b>${counts.followers}</b> followers</button><button id="followingStat"><b>${counts.following}</b> following</button></div><div>@${esc(p.username)}</div><div class="muted">${esc(p.bio||'')}</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ${isFollowing?'secondary':''}" id="followButton" ${roles.banned?'disabled':''}>${isFollowing?'Following':'Follow'}</button><button class="btn secondary" id="messageButton" ${(isBlocked||blockedBy||roles.banned)?'disabled':''}>Message</button><button class="btn secondary" id="blockButton">${isBlocked?'Unblock':'Block'}</button><button class="btn secondary" id="reportUser">Report</button></div>${blockedBy?'<p class="small muted">This person has blocked you.</p>':''}</div></section><div class="profile-grid">${posts.map(tile).join('')}</div>`;
+      $('backProfile').onclick=()=>setPage('search');
+      $('followButton').onclick=async()=>{const button=$('followButton');button.disabled=true;const r=isFollowing?await supabase.from('follows').delete().eq('follower_id',user.id).eq('following_id',id):await supabase.from('follows').insert({follower_id:user.id,following_id:id});button.disabled=false;if(r.error)toast(r.error.message);else openUser(id)};
+      $('messageButton').onclick=()=>openChat(id);
+      $('blockButton').onclick=async()=>{const button=$('blockButton');button.disabled=true;const r=isBlocked?await supabase.from('blocks').delete().eq('blocker_id',user.id).eq('blocked_id',id):await supabase.from('blocks').insert({blocker_id:user.id,blocked_id:id});button.disabled=false;if(r.error)toast(r.error.message);else openUser(id)};
+      $('reportUser').onclick=()=>report('user',id,id);
+      document.querySelectorAll('.profile-grid [data-post]').forEach(t=>t.onclick=()=>openPost(t.dataset.post));
+      $('followersStat').onclick=()=>showFollowList(id,'followers');
+      $('followingStat').onclick=()=>showFollowList(id,'following');
+    }
+
+    async function renderProfile(){
+      const {data:pRes}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();if(pRes) profile=pRes;
+      const {data:posts}=await supabase.from('posts').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
+      const list=posts||[],counts=await followCounts(user.id);
+      $('main').innerHTML=`<section class="profile-head"><div>${avatar(profile,true)}</div><div class="profile-info grow"><div class="profile-name"><h1>${esc(profile.display_name||profile.username)}</h1><button class="btn secondary" id="editProfile">Edit profile</button></div><div class="stats"><span><b>${list.length}</b> posts</span><button id="followersStat"><b>${counts.followers}</b> followers</button><button id="followingStat"><b>${counts.following}</b> following</button></div><div>@${esc(profile.username)}</div><div class="muted">${esc(profile.bio||'')}</div></div></section><div class="profile-grid">${list.map(tile).join('')}</div>`;
+      $('editProfile').onclick=openProfileEditor;
+      document.querySelectorAll('.profile-grid [data-post]').forEach(t=>t.onclick=()=>openPost(t.dataset.post));
+      $('followersStat').onclick=()=>showFollowList(user.id,'followers');
+      $('followingStat').onclick=()=>showFollowList(user.id,'following');
+    }
+    function tile(post){
+      if(post.media_url){
+        if(/\.(mp4|webm|mov)(\?|$)/i.test(post.media_url)) return `<button class="profile-tile" data-post="${esc(post.id)}"><video src="${esc(post.media_url)}" muted></video></button>`;
+        return `<button class="profile-tile" data-post="${esc(post.id)}"><img src="${esc(post.media_url)}" alt=""></button>`;
+      }
+      return `<button class="profile-tile" data-post="${esc(post.id)}"><span class="text-tile">${esc(post.content||'Post')}</span></button>`;
+    }
+    function openProfileEditor(){
+      $('main').insertAdjacentHTML('beforeend',`<div class="modal-backdrop" id="profileModal"><div class="modal"><h2>Edit profile</h2><label class="small muted">Profile photo</label><input class="field" id="editAvatar" type="file" accept="image/*"><input class="field" id="editName" value="${esc(profile.display_name||'')}" placeholder="Display name"><input class="field" id="editUsername" value="${esc(profile.username||'')}" placeholder="Username" minlength="3"><textarea class="field" id="editBio" maxlength="160" placeholder="Bio">${esc(profile.bio||'')}</textarea><div class="modal-actions"><button class="btn" id="saveProfile">Save</button><button class="btn secondary" id="closeProfile">Cancel</button></div></div></div>`);
+      $('closeProfile').onclick=()=>$('profileModal').remove();
+      $('saveProfile').onclick=async()=>{
+        const username=$('editUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');if(username.length<3){toast('Username must have at least 3 characters.');return}
+        const button=$('saveProfile');button.disabled=true;
+        try{
+          let avatarUrl=profile.avatar_url;
+          const file=$('editAvatar').files[0];if(file) avatarUrl=await uploadFile('avatars',file);
+          const patch={display_name:$('editName').value.trim()||username,username,bio:$('editBio').value.trim(),avatar_url:avatarUrl};
+          const {data,error}=await supabase.from('profiles').update(patch).eq('id',user.id).select('*').maybeSingle();
+          if(error)throw error;if(!data)throw new Error('Profile could not be saved.');
+          profile=data;$('profileModal').remove();toast('Profile updated.');renderProfile();
+        }catch(error){toast(error.message)}
+        finally{button.disabled=false}
+      };
+    }
+    async function showFollowList(id,type){
+      const column=type==='followers'?'following_id':'follower_id',select=type==='followers'?'follower_id':'following_id';
+      const {data,error}=await supabase.from('follows').select(select).eq(column,id);
+      if(error)return toast(error.message);const ids=(data||[]).map(x=>x[select]);
+      let list=[];if(ids.length){const r=await supabase.from('profiles').select('*').in('id',ids);list=r.data||[]}
+      $('main').innerHTML=`<button class="btn secondary" id="backFollow">← Back</button><h1 style="font-size:20px">${type==='followers'?'Followers':'Following'}</h1>${list.length?list.map(p=>`<div class="user-row clickable" data-user="${p.id}">${avatar(p)}<div class="grow"><b>${esc(p.display_name)}</b><div class="small muted">@${esc(p.username)}</div></div></div>`).join(''):'<div class="empty muted">No users yet.</div>'}`;
+      $('backFollow').onclick=()=>render();
+      document.querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>openUser(b.dataset.user));
+    }
+
+    function stopChat(){if(chatTimer){clearInterval(chatTimer);chatTimer=null}}
+    function openChat(id){chatWith=id;setPage('chat')}
+    async function loadChat(){
+      if(!chatWith)return;
+      const box=$('chatBox');if(!box)return;
+      const {data,error}=await supabase.from('messages').select('*').or(`and(sender_id.eq.${user.id},recipient_id.eq.${chatWith}),and(sender_id.eq.${chatWith},recipient_id.eq.${user.id})`).order('created_at',{ascending:true}).limit(200);
+      if(error){box.innerHTML=`<p class="muted">${esc(error.message)}</p>`;return}
+      box.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.sender_id===user.id?'me':'them'}">${esc(m.content)}</div>`).join('')||'<p class="muted" style="text-align:center">Say hello</p>';
+      box.scrollTop=box.scrollHeight;
+      await supabase.from('messages').update({read:true}).eq('sender_id',chatWith).eq('recipient_id',user.id).eq('read',false);
+    }
+    async function renderChat(){
+      stopChat();
+      const [profileResult,blockedResult,blockedByResult]=await Promise.all([
+        supabase.from('profiles').select('*').eq('id',chatWith).maybeSingle(),
+        supabase.from('blocks').select('blocker_id').eq('blocker_id',user.id).eq('blocked_id',chatWith).maybeSingle(),
+        supabase.from('blocks').select('blocker_id').eq('blocker_id',chatWith).eq('blocked_id',user.id).maybeSingle()
+      ]);
+      if(blockedResult.error||blockedByResult.error){$('main').innerHTML=`<div class="empty">Could not check messaging permissions: ${esc((blockedResult.error||blockedByResult.error).message)}</div>`;return}
+      const blocked=!!blockedResult.data||!!blockedByResult.data;
+      const p=profileResult.data;
+      const person=p||{username:'member',display_name:'VYBE member'};
+      $('main').innerHTML=`<button class="btn secondary" id="chatBack">← Back</button><div class="row" style="margin:12px 0">${avatar(person)}<div><b>${esc(person.display_name)}</b><div class="small muted">@${esc(person.username)}</div></div></div><div id="chatBox" class="chat-box"></div>${roles.banned?'<p class="muted">Your account is restricted from sending messages.</p>':blocked?'<p class="muted">Messaging is unavailable because one of you has blocked the other.</p>':`<div class="comment-form"><input id="chatInput" class="field" maxlength="2000" placeholder="Write a message…"><button class="btn" id="chatSend">Send</button></div>`}`;
+      $('chatBack').onclick=()=>setPage('messages');
+      const send=async()=>{const input=$('chatInput'),text=input.value.trim();if(!text)return;input.value='';const {error}=await supabase.from('messages').insert({sender_id:user.id,recipient_id:chatWith,content:text});if(error){input.value=text;toast(error.message)}else loadChat()};
+      if($('chatSend')){$('chatSend').onclick=send;$('chatInput').onkeydown=e=>{if(e.key==='Enter')send()}}
+      await loadChat();chatTimer=setInterval(loadChat,5000);
+    }
+    async function renderMessages(){
+      stopChat();
+      const {data,error}=await supabase.from('messages').select('*').or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order('created_at',{ascending:false}).limit(300);
+      if(error){$('main').innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+      const conversations=new Map();
+      (data||[]).forEach(m=>{const id=m.sender_id===user.id?m.recipient_id:m.sender_id;if(!conversations.has(id))conversations.set(id,{message:m,unread:0});const c=conversations.get(id);if(m.recipient_id===user.id&&!m.read)c.unread++});
+      const ids=[...conversations.keys()],list=ids.length?(await supabase.from('profiles').select('*').in('id',ids)).data||[]:[];
+      const map=Object.fromEntries(list.map(p=>[p.id,p]));
+      $('main').innerHTML=`<h1 style="font-size:20px;margin:0 0 12px">Messages</h1><div class="chat-list">${ids.length?ids.map(id=>{const p=map[id]||{username:'member',display_name:'VYBE member'},c=conversations.get(id);return `<div class="user-row clickable" data-chat="${id}">${avatar(p)}<div class="grow"><b>${esc(p.display_name)}</b><div class="small muted">${c.message.sender_id===user.id?'You: ':''}${esc(c.message.content)}</div></div>${c.unread?`<b class="small">${c.unread}</b>`:''}</div>`}).join(''):'<div class="empty muted">No conversations yet.</div>'}</div>`;
+      document.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.chat));
+    }
+
+    async function renderNotifications(){
+      const {data,error}=await supabase.from('notifications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+      if(error){$('main').innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+      const list=data||[],ids=[...new Set(list.map(n=>n.actor_id).filter(Boolean))];
+      let actors=[];if(ids.length){const r=await supabase.from('profiles').select('*').in('id',ids);actors=r.data||[]}
+      const map=Object.fromEntries(actors.map(p=>[p.id,p]));
+      $('main').innerHTML=`<h1 style="font-size:20px;margin:0 0 12px">Notifications</h1>${list.length?list.map(n=>{const p=map[n.actor_id]||{username:'member',display_name:'VYBE member'};const text=n.type==='follow'?'started following you':n.type==='like'?'liked your post':'commented on your post';return `<div class="user-row" data-notification="${n.id}" data-post="${esc(n.post_id||'')}" data-actor="${n.actor_id}" style="${n.read?'':'background:var(--soft);border-radius:8px'}">${avatar(p)}<div class="grow"><b>${esc(p.username)}</b> ${text}<div class="small muted">${new Date(n.created_at).toLocaleString()}</div></div></div>`}).join(''):'<div class="empty muted">No notifications yet.</div>'}`;
+      document.querySelectorAll('[data-notification]').forEach(b=>b.onclick=()=>{if(b.dataset.post)openPost(b.dataset.post);else if(b.dataset.actor)openUser(b.dataset.actor)});
+      await supabase.from('notifications').update({read:true}).eq('user_id',user.id).eq('read',false);
+    }
+
+    async function renderAdmin(){
+      await loadRoles();
+      if(!roles.admin){$('main').innerHTML='<div class="empty">Admin access required.</div>';return}
+      const [reportsResult,bansResult]=await Promise.all([
+        supabase.from('reports').select('*').eq('status','open').order('created_at',{ascending:false}).limit(50),
+        supabase.from('banned_users').select('*').order('created_at',{ascending:false}).limit(100)
+      ]);
+      if(reportsResult.error||bansResult.error){
+        $('main').innerHTML=`<div class="empty">Could not load moderation data: ${esc((reportsResult.error||bansResult.error).message)}</div>`;
+        return;
+      }
+      const reports=reportsResult.data||[],bans=bansResult.data||[];
+      const userIds=[...new Set([...reports.flatMap(r=>[r.reporter_id,r.reported_user]),...bans.map(b=>b.user_id)].filter(Boolean))];
+      const postIds=reports.filter(r=>r.target_type==='post').map(r=>r.target_id);
+      const commentIds=reports.filter(r=>r.target_type==='comment').map(r=>r.target_id);
+      const [profileResult,postResult,commentResult]=await Promise.all([
+        userIds.length?supabase.from('profiles').select('*').in('id',userIds):Promise.resolve({data:[]}),
+        postIds.length?supabase.from('posts').select('*').in('id',postIds):Promise.resolve({data:[]}),
+        commentIds.length?supabase.from('comments').select('*').in('id',commentIds):Promise.resolve({data:[]})
+      ]);
+      const people=Object.fromEntries((profileResult.data||[]).map(p=>[p.id,p]));
+      const posts=Object.fromEntries((postResult.data||[]).map(p=>[String(p.id),p]));
+      const comments=Object.fromEntries((commentResult.data||[]).map(c=>[String(c.id),c]));
+      const username=id=>id?`@${esc(people[id]?.username||'unknown')}`:'unknown';
+      $('main').innerHTML=`<h1 style="font-size:20px">Moderation</h1><p class="muted small">${reports.length} open reports · ${bans.length} banned accounts</p><h2 style="font-size:16px">Open reports</h2>${reports.length?reports.map(r=>{
+        const target=r.target_type==='post'?posts[String(r.target_id)]:r.target_type==='comment'?comments[String(r.target_id)]:null;
+        const description=r.target_type==='post'?(target?esc(target.content||''):'(post unavailable)'):r.target_type==='comment'?(target?esc(target.content):'(comment unavailable)'):'Profile report';
+        return `<article class="panel" style="padding:14px;margin:12px 0"><div class="small muted">${new Date(r.created_at).toLocaleString()} · ${esc(r.target_type)}</div><p><b>${username(r.reporter_id)}</b> reported ${username(r.reported_user)}</p><p><b>Reason:</b> ${esc(r.reason)}</p><p>${description}</p><div class="row" style="flex-wrap:wrap">${target&&['post','comment'].includes(r.target_type)?`<button class="btn secondary" data-mod-delete="${esc(r.id)}">Delete ${esc(r.target_type)}</button>`:''}${r.reported_user?`<button class="btn secondary" data-mod-ban="${esc(r.id)}">Ban user</button>`:''}<button class="btn secondary" data-mod-close="${esc(r.id)}">Dismiss</button></div></article>`;
+      }).join(''):'<div class="empty muted">No open reports.</div>'}<h2 style="font-size:16px;margin-top:24px">Banned accounts</h2>${bans.length?bans.map(b=>`<div class="user-row">${avatar(people[b.user_id])}<div class="grow"><b>${username(b.user_id)}</b><div class="small muted">${esc(b.reason||'')}</div></div><button class="btn secondary" data-unban="${esc(b.user_id)}">Unban</button></div>`).join(''):'<p class="muted">No banned accounts.</p>'}`;
+      const reportMap=Object.fromEntries(reports.map(r=>[String(r.id),r]));
+      document.querySelectorAll('[data-mod-delete]').forEach(button=>button.onclick=async()=>{
+        const r=reportMap[button.dataset.modDelete];
+        if(!confirm(`Delete this ${r.target_type}?`))return;
+        button.disabled=true;
+        const {error}=await supabase.from(r.target_type==='post'?'posts':'comments').delete().eq('id',r.target_id);
+        if(error){button.disabled=false;toast(error.message);return}
+        await closeReport(r.id);
+      });
+      document.querySelectorAll('[data-mod-ban]').forEach(button=>button.onclick=async()=>{
+        const r=reportMap[button.dataset.modBan];
+        if(!confirm(`Ban ${username(r.reported_user)}?`))return;
+        button.disabled=true;
+        const {error}=await supabase.from('banned_users').insert({user_id:r.reported_user,reason:`Report: ${String(r.reason||'').slice(0,180)}`});
+        if(error&&error.code!=='23505'){button.disabled=false;toast(error.message);return}
+        await closeReport(r.id);
+      });
+      document.querySelectorAll('[data-mod-close]').forEach(button=>button.onclick=()=>closeReport(reportMap[button.dataset.modClose].id));
+      document.querySelectorAll('[data-unban]').forEach(button=>button.onclick=async()=>{
+        if(!confirm(`Unban ${username(button.dataset.unban)}?`))return;
+        button.disabled=true;
+        const {error}=await supabase.from('banned_users').delete().eq('user_id',button.dataset.unban);
+        if(error){button.disabled=false;toast(error.message);return}
+        toast('Account unbanned.');renderAdmin();
+      });
+    }
+    async function closeReport(id){
+      const {error}=await supabase.from('reports').update({status:'closed'}).eq('id',id);
+      if(error){toast(error.message);return}
+      toast('Report reviewed.');renderAdmin();
+    }
+
+    async function renderBlockedUsers(){
+      const {data,error}=await supabase.from('blocks').select('blocked_id').eq('blocker_id',user.id);
+      if(error){$('main').innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}
+      const ids=(data||[]).map(r=>r.blocked_id);
+      const profilesResult=ids.length?await supabase.from('profiles').select('*').in('id',ids):{data:[]};
+      const list=profilesResult.data||[];
+      $('main').innerHTML=`<button class="btn secondary" id="blockedBack">← Settings</button><h1 style="font-size:20px">Blocked accounts</h1>${list.length?list.map(p=>`<div class="user-row">${avatar(p)}<div class="grow"><b>${esc(p.display_name)}</b><div class="small muted">@${esc(p.username)}</div></div><button class="btn secondary" data-unblock="${esc(p.id)}">Unblock</button></div>`).join(''):'<div class="empty muted">You have not blocked anyone.</div>'}`;
+      $('blockedBack').onclick=openSettings;
+      document.querySelectorAll('[data-unblock]').forEach(button=>button.onclick=async()=>{
+        button.disabled=true;
+        const {error}=await supabase.from('blocks').delete().eq('blocker_id',user.id).eq('blocked_id',button.dataset.unblock);
+        if(error){button.disabled=false;toast(error.message);return}
+        toast('Account unblocked.');renderBlockedUsers();
+      });
+    }
+
+    function openSettings(){
+      currentPage='settings';buildNav();
+      $('main').innerHTML=`<h1 style="font-size:20px">Settings</h1><button class="settings-row" id="themeSetting"><span>Appearance</span><span class="muted">${document.documentElement.classList.contains('light')?'Light':'Dark'} ›</span></button><button class="settings-row" id="passwordSetting"><span>Change password</span><span class="muted">›</span></button><button class="settings-row" id="blockedSetting"><span>Blocked accounts</span><span class="muted">›</span></button>${roles.admin?'<button class="settings-row" id="adminSetting"><span>Moderation dashboard</span><span class="muted">›</span></button>':''}<button class="settings-row" id="logoutSetting"><span style="color:var(--danger)">Log out</span></button>`;
+      $('themeSetting').onclick=()=>openThemeModal();
+      $('passwordSetting').onclick=()=>openPasswordModal();
+      $('blockedSetting').onclick=renderBlockedUsers;
+      if($('adminSetting'))$('adminSetting').onclick=()=>setPage('admin');
+      $('logoutSetting').onclick=()=>logout();
+    }
+    function openThemeModal(){
+      $('main').insertAdjacentHTML('beforeend',`<div class="modal-backdrop" id="themeModal"><div class="modal"><h2>Appearance</h2><button class="settings-row" data-theme="dark">Dark</button><button class="settings-row" data-theme="light">Light</button><div class="modal-actions"><button class="btn secondary" id="closeTheme">Close</button></div></div></div>`);
+      $('closeTheme').onclick=()=>$('themeModal').remove();
+      document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{localStorage.setItem('vybeTheme',b.dataset.theme);document.documentElement.classList.toggle('light',b.dataset.theme==='light');$('themeModal').remove();openSettings()});
+    }
+    function openPasswordModal(){
+      $('main').insertAdjacentHTML('beforeend',`<div class="modal-backdrop" id="passwordModal"><div class="modal"><h2>Change password</h2><input class="field" id="newPassword" type="password" minlength="8" placeholder="New password"><input class="field" id="confirmPassword" type="password" minlength="8" placeholder="Confirm password"><div class="modal-actions"><button class="btn" id="savePassword">Update</button><button class="btn secondary" id="closePassword">Cancel</button></div></div></div>`);
+      $('closePassword').onclick=()=>$('passwordModal').remove();
+      $('savePassword').onclick=async()=>{const a=$('newPassword').value,b=$('confirmPassword').value;if(a.length<8)return toast('Use at least 8 characters.');if(a!==b)return toast('Passwords do not match.');const r=await supabase.auth.updateUser({password:a});if(r.error)toast(r.error.message);else {$('passwordModal').remove();toast('Password updated.')}};
+    }
+    async function logout(){await supabase.auth.signOut();location.reload()}
+
+    async function render(){
+      if(!user)return;
+      buildNav();
+      if(chatTimer)stopChat();
+      if(currentPage==='home')await renderHome();
+      else if(currentPage==='search')await renderSearch();
+      else if(currentPage==='profile')await renderProfile();
+      else if(currentPage==='messages')await renderMessages();
+      else if(currentPage==='chat')await renderChat();
+      else if(currentPage==='notifications')await renderNotifications();
+      else if(currentPage==='settings')openSettings();
+      else if(currentPage==='admin')await renderAdmin();
+    }
+
+    $('settingsNav').onclick=openSettings;
+    $('logoutBtn').onclick=logout;
+    $('mobileSettings').onclick=openSettings;
+    $('mobileMessages').onclick=()=>setPage('messages');
+  })();
+  </script>
+</body>
+</html>

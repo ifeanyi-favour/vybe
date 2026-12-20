@@ -1,38 +1,25 @@
-VYBE — connected social app preview
+VYBE
 
-IN THIS VERSION
-- Responsive dark VYBE interface with desktop sidebar and mobile navigation
-- Supabase email/password sign-in and registration
-- Home feed and text posts
-- Image/video post upload (requires Storage bucket post-media)
-- Likes and comments
-- Profile editing and profile picture upload (requires Storage bucket avatars)
-- Explore people search and follow/unfollow
-- Messages and notifications are marked as coming soon
+Instagram-style social app built with plain HTML/CSS/JavaScript and Supabase.
 
-IMPORTANT
-This is an early connected frontend, not a finished production social network.
-Messages, notifications and real stories are not implemented. Sign in with your email;
-username login is not implemented yet. Your existing Supabase project and tables are used.
-No private server keys are included.
+Run locally:
+  python3 -m http.server 4173
 
-STORAGE SETUP FOR PHOTO/VIDEO UPLOADS
-1. In Supabase, open Storage and create two PUBLIC buckets named exactly:
-   avatars
-   post-media
-2. For each bucket, use Storage > Policies to add:
-   - SELECT: public read access, restricted to that bucket.
-   - INSERT: authenticated users only, restricted to that bucket and their own folder.
-   - UPDATE and DELETE: authenticated users only, restricted to their own folder.
-3. For ownership, use the first folder segment as the user ID:
-   (storage.foldername(name))[1] = auth.uid()::text
-   Also restrict each policy to the appropriate bucket_id.
-   Do not make uploads, updates or deletes public.
-4. Test with a small image first.
+Then open http://localhost:4173.
 
-The existing profiles, posts, follows, likes and comments tables and RLS policies are expected.
-Public buckets mean anyone with a media URL can view that media. Do not upload private content.
-The 50 MB upload limit is enforced by the frontend only. Deploy to a static host for reliable use,
-then configure Supabase Auth URL settings with your hosted site URL. Opening index.html locally
-may work for preview but is not the recommended permanent deployment.
+The app supports authentication, password recovery, profiles, posts, likes,
+comments, follows, search, messages, notifications, reports, blocks and admin
+moderation.
+
+Supabase setup:
+1. For a new/empty project, review and run supabase-schema.sql in the SQL Editor.
+2. Add the deployed site URL to Authentication > URL Configuration.
+3. Add the trusted owner's auth user UUID to public.admin_users after signup.
+
+Do not run the setup script on an existing project until its schema and RLS
+policies have been reviewed. Back up data before any schema change. Public
+storage buckets make uploaded media accessible to anyone with its URL. The
+app enforces 50 MB for post media and 5 MB for avatars; Supabase enforces the
+bucket's own file size limits as well.
+
 Never share a Supabase Secret/service_role key or database password.
